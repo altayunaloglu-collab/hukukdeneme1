@@ -3,1884 +3,696 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MevzuatPlus — Sade Hukuk Platformu ve 3. Sınıf Dersleri</title>
+  <title>MevzuatPlus — Türk Hukuk Literatürü ve 3. Sınıf Dersleri</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Nosifer&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #fafaf9;
+      transition: background-color 0.6s ease, color 0.6s ease;
+      overflow-x: hidden;
     }
     .statute-serif {
       font-family: 'Merriweather', Georgia, serif;
     }
-    mark.search-hit {
-      background-color: #fef08a;
-      color: #1c1917;
-      padding: 0 2px;
-      border-radius: 3px;
+    .horror-font {
+      font-family: 'Creepster', cursive;
+      letter-spacing: 0.06em;
     }
-    .custom-scroll::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+    .blood-font {
+      font-family: 'Nosifer', cursive;
     }
-    .custom-scroll::-webkit-scrollbar-track {
-      background: transparent;
+
+    /* Kaos Modu Stilleri */
+    body.chaos-active {
+      background-color: #090103;
+      color: #fecaca;
+      cursor: crosshair;
     }
-    .custom-scroll::-webkit-scrollbar-thumb {
-      background: #d6d3d1;
-      border-radius: 9999px;
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-3px, 2px) rotate(-0.4deg); }
+      40% { transform: translate(3px, -2px) rotate(0.4deg); }
+      60% { transform: translate(-2px, -1px) rotate(-0.2deg); }
+      80% { transform: translate(2px, 2px) rotate(0.3deg); }
+    }
+
+    @keyframes glitchText {
+      0%, 100% { text-shadow: 2px 0 #dc2626, -2px 0 #7f1d1d; }
+      33% { text-shadow: -3px 1px #ef4444, 3px -1px #991b1b; }
+      66% { text-shadow: 2px -2px #b91c1c, -2px 2px #f87171; }
+    }
+
+    @keyframes floatWeird {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-6px) rotate(1.8deg); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+      70% { transform: scale(1.06) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+    }
+
+    .chaos-shake {
+      animation: subtleShake 0.45s ease-in-out infinite;
+    }
+
+    .glitch-title {
+      animation: glitchText 0.8s ease-in-out infinite;
+    }
+
+    .tilt-left {
+      transform: rotate(-2.5deg);
+    }
+
+    .tilt-right {
+      transform: rotate(2.8deg);
+    }
+
+    .upside-card {
+      transform: rotate(178deg);
+    }
+
+    .float-weird {
+      animation: floatWeird 3.5s ease-in-out infinite;
+    }
+
+    .chaos-popup {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #ember-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    body.chaos-active #ember-canvas {
+      opacity: 1;
+    }
+
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      background: radial-gradient(circle at center, transparent 35%, rgba(127, 29, 29, 0.55) 80%, rgba(0, 0, 0, 0.92) 100%);
+      transition: opacity 0.8s ease;
+    }
+
+    body.chaos-active .vignette-overlay {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="text-stone-800 min-h-screen flex flex-col">
+<body class="text-stone-800 min-h-screen flex flex-col relative">
 
-  <!-- Tek Satır Sade Üst Bar -->
-  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
-        <!-- Marka + Ana Sekmeler -->
-        <div class="flex items-center gap-5">
+  <!-- Kül ve Kıvılcım Arka Planı (Kaos Modunda Açılır) -->
+  <canvas id="ember-canvas"></canvas>
+  <div class="vignette-overlay"></div>
+
+  <!-- ========================================================= -->
+  <!-- AŞAMA 1: NORMAL MASUM HUKUK SİTESİ (TUZAK EKRANI)          -->
+  <!-- ========================================================= -->
+  <div id="calm-site" class="relative z-10 min-h-screen flex flex-col">
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-stone-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-4">
           <div class="flex items-center gap-2">
-            <div id="brand-icon-wrap" class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center transition-colors">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
               <i data-lucide="scale" class="w-4 h-4"></i>
             </div>
-            <span class="font-semibold text-stone-900 tracking-tight text-base">MevzuatPlus</span>
+            <span class="font-semibold text-stone-900 text-base">MevzuatPlus</span>
           </div>
-
-          <nav class="flex items-center gap-1 bg-stone-100 p-1 rounded-lg" aria-label="Ana Bölümler">
-            <button type="button" data-view="mevzuat" class="view-tab px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all">
-              Mevzuat
-            </button>
-            <button type="button" data-view="dersler" class="view-tab px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
-              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-              <span>3. Sınıf Dersleri</span>
-            </button>
+          <nav class="flex items-center gap-1 bg-stone-100 p-1 rounded-lg">
+            <button type="button" class="bait-trigger px-3 py-1.5 rounded-md bg-white text-stone-900 shadow-sm text-xs sm:text-sm font-medium">Mevzuat</button>
+            <button type="button" class="bait-trigger px-3 py-1.5 rounded-md text-stone-600 hover:text-stone-900 text-xs sm:text-sm font-medium">3. Sınıf Dersleri</button>
           </nav>
         </div>
-
-        <!-- Mod Seçici + Paketler -->
         <div class="flex items-center gap-2">
-          <div class="flex items-center bg-stone-100 p-1 rounded-lg" role="tablist" aria-label="Kullanıcı Modu">
-            <button type="button" data-mode="vatandas" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all">Vatandaş</button>
-            <button type="button" data-mode="ogrenci" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all">Öğrenci</button>
-            <button type="button" data-mode="avukat" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all">Avukat</button>
+          <div class="flex items-center bg-stone-100 p-1 rounded-lg text-xs">
+            <button type="button" class="bait-trigger px-2.5 py-1 rounded-md bg-white text-emerald-700 font-medium shadow-sm">Vatandaş</button>
+            <button type="button" class="bait-trigger px-2.5 py-1 rounded-md text-stone-600 font-medium">Öğrenci</button>
+            <button type="button" class="bait-trigger px-2.5 py-1 rounded-md text-stone-600 font-medium">Avukat</button>
           </div>
-          <button type="button" id="open-pricing-btn" class="px-3 py-1.5 rounded-lg border border-stone-200 bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 transition-colors">
-            Paketler
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 flex items-center gap-3">
+        <i data-lucide="search" class="w-4 h-4 text-stone-400"></i>
+        <input type="text" id="bait-search" placeholder="Kanun veya madde ara (örn: TMK 683, Eşya Hukuku, Kira)..." class="w-full text-sm bg-transparent focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-stone-200 divide-y divide-stone-100 overflow-hidden">
+          <button type="button" class="bait-trigger w-full text-left p-4 bg-stone-100/80 border-l-2 border-l-stone-900">
+            <span class="text-[11px] font-semibold text-stone-500">TMK m. 683 · Eşya Hukuku</span>
+            <h3 class="text-sm font-semibold text-stone-900 mt-0.5">Mülkiyet hakkının içeriği</h3>
+          </button>
+          <button type="button" class="bait-trigger w-full text-left p-4 hover:bg-stone-50">
+            <span class="text-[11px] font-semibold text-stone-500">TTK m. 18 · Ticaret Hukuku</span>
+            <h3 class="text-sm font-semibold text-stone-900 mt-0.5">Tacir olmanın hükümleri</h3>
+          </button>
+          <button type="button" class="bait-trigger w-full text-left p-4 hover:bg-stone-50">
+            <span class="text-[11px] font-semibold text-stone-500">TBK m. 347 · Borçlar Hukuku</span>
+            <h3 class="text-sm font-semibold text-stone-900 mt-0.5">Konut ve çatılı işyeri kiraları</h3>
+          </button>
+          <button type="button" class="bait-trigger w-full text-left p-4 hover:bg-stone-50">
+            <span class="text-[11px] font-semibold text-stone-500">TCK m. 141 · Ceza Hukuku</span>
+            <h3 class="text-sm font-semibold text-stone-900 mt-0.5">Hırsızlık suçu ve unsurları</h3>
+          </button>
+        </aside>
+
+        <section class="lg:col-span-8 bg-white rounded-2xl border border-stone-200 p-6 space-y-4">
+          <div class="space-y-1">
+            <span class="text-xs font-medium text-stone-500">4721 sayılı Türk Medeni Kanunu · Eşya Hukuku</span>
+            <h1 class="text-xl font-bold text-stone-900">Madde 683 — Mülkiyet hakkının içeriği</h1>
+          </div>
+          <div class="statute-serif text-sm text-stone-700 space-y-3 leading-relaxed border-t border-stone-100 pt-4">
+            <p>(1) Bir şeye malik olan kimse, hukuk düzeninin sınırları içinde, o şey üzerinde dilediği gibi kullanma, yararlanma ve tasarrufta bulunma yetkisine sahiptir.</p>
+            <p>(2) Malik, malını haksız olarak elinde bulunduran kimseye karşı istihkak davası açabileceği gibi, her türlü haksız elatmanın önlenmesini de dava edebilir.</p>
+          </div>
+          <div class="pt-2">
+            <button type="button" class="bait-trigger px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+              3. Sınıf Detaylı Ders Notunu Aç
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- AŞAMA 2: CEHENNEM / DABBE / KIYAMET KAOS MODU             -->
+  <!-- ========================================================= -->
+  <div id="chaos-site" class="hidden relative z-10 min-h-screen flex flex-col">
+
+    <!-- Üst Kayan Kıyamet Şeridi -->
+    <div class="bg-red-950/90 border-b-2 border-red-600 py-2 px-4 overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 max-w-6xl mx-auto">
+        <div class="flex items-center gap-2 text-red-400 font-mono text-xs sm:text-sm font-bold tracking-widest uppercase">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+          <span>DABBE.SYS AKTİF // HUKUK SİSTEMİ ÇÖKTÜ // MADDE 666 YÜRÜRLÜKTE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggle-sound-btn" class="px-2.5 py-1 rounded bg-red-900/80 hover:bg-red-800 border border-red-500/50 text-red-200 text-xs font-mono">
+            🔊 Ses: Açık
+          </button>
+          <button type="button" id="spawn-more-btn" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-bold uppercase tracking-wider">
+            + Daha Fazla Kaos
           </button>
         </div>
       </div>
     </div>
-  </header>
 
-  <!-- GÖRÜNÜM 1: SADE MEVZUAT ARA & OKU -->
-  <main id="view-mevzuat" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-    <!-- Sade Arama ve Tek Satır Filtre -->
-    <div class="bg-white rounded-2xl border border-stone-200/80 p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-      <div class="relative flex-1">
-        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400">
-          <i data-lucide="search" class="w-4 h-4"></i>
-        </div>
-        <input
-          type="text"
-          id="search-input"
-          placeholder="Kanun veya kavram ara (örn: mülkiyet, tacir, hırsızlık, kira, ihbar)..."
-          class="w-full pl-9 pr-8 py-2 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white focus:outline-none focus:border-stone-400 text-sm transition-colors"
-        />
-        <button type="button" id="clear-search-btn" class="hidden absolute inset-y-0 right-0 flex items-center pr-2.5 text-stone-400 hover:text-stone-600" aria-label="Aramayı temizle">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+    <!-- Kaotik Ana Alan -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6 relative">
 
-      <div class="flex items-center gap-2">
-        <select id="category-select" aria-label="Hukuk Dalı Filtresi" class="px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm text-stone-700 focus:outline-none focus:border-stone-400">
-          <!-- JS doldurur -->
-        </select>
-
-        <button type="button" id="toggle-bookmarks-btn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs sm:text-sm font-medium text-stone-700 transition-colors shrink-0">
-          <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
-          <span>Kayıtlı</span>
-          <span id="bookmark-count-badge" class="text-[11px] font-semibold text-stone-500">0</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- İki Sütunlu Sakin Okuma Alanı -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- Sol Liste -->
-      <aside class="lg:col-span-4 bg-white rounded-2xl border border-stone-200/80 overflow-hidden">
-        <div class="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
-          <span class="text-xs font-medium text-stone-500">Maddeler</span>
-          <span id="result-count" class="text-xs text-stone-400">0</span>
-        </div>
-        <div id="article-list" class="divide-y divide-stone-100 max-h-[340px] lg:max-h-[calc(100vh-230px)] overflow-y-auto custom-scroll"></div>
-      </aside>
-
-      <!-- Sağ Odaklı Madde Okuyucu -->
-      <section id="article-detail" class="lg:col-span-8 space-y-4"></section>
-    </div>
-  </main>
-
-  <!-- GÖRÜNÜM 2: 3. SINIF HUKUK DERSLERİ (DETAYLI) -->
-  <main id="view-dersler" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Sade Dersler Üst Özeti -->
-    <div class="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Hukuk Fakültesi Müfredatı</span>
-        <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">3. Sınıf Hukuk Dersleri</h1>
-        <p class="text-sm text-stone-500">Ünite notları, temel kanun maddeleri, sınavda sık karıştırılanlar ve pratik olay soruları tek yerde.</p>
-      </div>
-      <div class="sm:text-right shrink-0 space-y-1.5 min-w-[180px]">
-        <div class="flex items-center justify-between sm:justify-end gap-2 text-xs font-medium text-stone-600">
-          <span>Genel İlerleme</span>
-          <span id="overall-progress-text" class="font-semibold text-indigo-600">0 / 0 ünite</span>
-        </div>
-        <div class="w-full sm:w-48 h-2 rounded-full bg-stone-100 overflow-hidden ml-auto">
-          <div id="overall-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Ders Kartları Seçici -->
-    <div id="course-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-    <!-- Seçili Ders Detay Alanı -->
-    <section id="course-detail" class="bg-white rounded-2xl border border-stone-200/80 p-5 sm:p-7 space-y-6"></section>
-  </main>
-
-  <!-- Minimal Alt Bilgi -->
-  <footer class="border-t border-stone-200/80 bg-white mt-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
-      <p>MevzuatPlus — Genel hukuki bilgilendirme ve ders çalışma platformudur; Avukatlık Kanunu m. 35 kapsamında hukuki danışmanlık değildir.</p>
-      <span>Sade Prototip · 6 Temel 3. Sınıf Dersi</span>
-    </div>
-  </footer>
-
-  <!-- Abonelik Paketleri Modalı -->
-  <div id="pricing-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="pricing-modal-title">
-    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scroll">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-stone-100 sticky top-0 bg-white z-10">
-        <div>
-          <h2 id="pricing-modal-title" class="text-base font-bold text-stone-900">Abonelik Paketleri</h2>
-          <p class="text-xs text-stone-500 mt-0.5">İstediğin paketi seçerek ilgili modu hemen deneyebilirsin.</p>
-        </div>
-        <button type="button" id="close-pricing-btn" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" aria-label="Kapat">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="rounded-xl border border-stone-200 p-4 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <span class="text-xs font-semibold text-emerald-700">Vatandaş · Ücretsiz</span>
-            <p class="text-xl font-bold text-stone-900">0 TL</p>
-            <p class="text-xs text-stone-500">Güncel kanun metinleri, sade Türkçe özetler ve günlük hayat örnekleri.</p>
+      <!-- Dev Başlık + Fareyi Takip Eden Göz -->
+      <div class="text-center space-y-3 py-4">
+        <div class="inline-flex items-center justify-center relative">
+          <!-- Hareketli Göz -->
+          <div id="creepy-eye" class="w-24 h-24 rounded-full bg-red-950 border-4 border-red-600 shadow-[0_0_45px_rgba(220,38,38,0.85)] flex items-center justify-center relative overflow-hidden">
+            <div class="w-20 h-12 rounded-full bg-red-100 flex items-center justify-center relative overflow-hidden">
+              <div id="eye-pupil" class="w-8 h-8 rounded-full bg-red-700 border-4 border-black flex items-center justify-center transition-transform duration-75">
+                <div class="w-2.5 h-2.5 rounded-full bg-black"></div>
+              </div>
+            </div>
           </div>
-          <button type="button" data-select-plan="vatandas" class="plan-select-btn w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
-            Vatandaş Moduna Geç
+        </div>
+
+        <h1 class="horror-font glitch-title text-4xl sm:text-6xl text-red-500 tracking-widest">
+          CEHENNEM MEVZUATI — MADDE 666
+        </h1>
+        <p class="font-mono text-xs sm:text-sm text-red-300/90 max-w-xl mx-auto">
+          H̸U̸K̸U̸K̸ ̸D̸E̸R̸S̸İ̸ ̸B̸İ̸T̸T̸İ̸. Yargıtay 666. Ceza Dairesi kararıyla bu sayfadan çıkış askıya alındı. Arkana bakma...
+        </p>
+
+        <!-- Kıyamet Geri Sayımı -->
+        <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-xl bg-black/80 border-2 border-red-600 shadow-[0_0_25px_rgba(220,38,38,0.5)]">
+          <span class="text-xs font-mono uppercase text-red-400">KIYAMET PROTOKOLÜ:</span>
+          <span id="doomsday-timer" class="font-mono text-2xl sm:text-3xl font-black text-red-500 tracking-widest">00:06:66</span>
+        </div>
+      </div>
+
+      <!-- Karman Çorman Eğik ve Ters Kartlar -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+        <div class="tilt-left bg-black/80 border-2 border-red-700/80 rounded-2xl p-5 space-y-2 shadow-[0_0_20px_rgba(185,28,28,0.4)]">
+          <span class="text-[11px] font-mono text-red-400 uppercase">⚠️ TMK MADDE 666 (LANETLİ)</span>
+          <h2 class="horror-font text-2xl text-red-400">ZİLYETLİĞİN ELİNDEN ALINDI</h2>
+          <p class="text-xs font-mono text-red-200/80 leading-relaxed">
+            (1) Bu siteye giren kimse klavye ve fare üzerindeki fiili hâkimiyetini kaybeder. İstihkak davası açılamaz, kaçış yoktur.
+          </p>
+          <button type="button" class="chaos-bait-btn mt-2 w-full py-2 rounded bg-red-900 hover:bg-red-700 text-red-100 text-xs font-mono font-bold">
+            İTİRAZ DİLEKÇESİ VER
           </button>
         </div>
 
-        <div class="rounded-xl border-2 border-indigo-500 bg-indigo-50/20 p-4 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <span class="text-xs font-semibold text-indigo-700">Öğrenci Paketi</span>
-            <p class="text-xl font-bold text-stone-900">Üniversite</p>
-            <p class="text-xs text-stone-500">3. sınıf detaylı ders notları, ünite takibi, madde unsurları ve vize/final soruları.</p>
-          </div>
-          <button type="button" data-select-plan="ogrenci" class="plan-select-btn w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
-            Öğrenci Moduna Geç
+        <div class="float-weird bg-red-950/75 border-2 border-amber-500/80 rounded-2xl p-5 space-y-2 shadow-[0_0_25px_rgba(245,158,11,0.3)]">
+          <span class="text-[11px] font-mono text-amber-400 uppercase">🔥 3. SINIF FİNAL DUYURUSU</span>
+          <h2 class="horror-font text-2xl text-amber-300">EŞYA HUKUKU BÜTÜNLEMESİ</h2>
+          <p class="text-xs font-mono text-amber-100/85 leading-relaxed">
+            Sınav yeri: Yeraltı 6. Kat Amfisi. Kalem getirmeyin, ateşle yazılıyor. Tüm ünitelerden (ve bilinmeyen boyutlardan) sorumlusunuz.
+          </p>
+          <button type="button" class="chaos-bait-btn mt-2 w-full py-2 rounded bg-amber-600 hover:bg-amber-500 text-black text-xs font-mono font-bold">
+            SINAVDAN KAÇ (İMKANSIZ)
           </button>
         </div>
 
-        <div class="rounded-xl border border-stone-900 bg-stone-900 text-white p-4 flex flex-col justify-between space-y-4">
-          <div class="space-y-2">
-            <span class="text-xs font-semibold text-amber-300">Avukat / Büro · Pro</span>
-            <p class="text-xl font-bold">Kurumsal</p>
-            <p class="text-xs text-stone-300">Emsal Yargıtay kararları, usul ve dava şartı notları, kişisel dosya notları.</p>
-          </div>
-          <button type="button" data-select-plan="avukat" class="plan-select-btn w-full py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-semibold transition-colors">
-            Avukat Moduna Geç
+        <div class="tilt-right bg-black/85 border-2 border-red-600 rounded-2xl p-5 space-y-2 shadow-[0_0_20px_rgba(220,38,38,0.45)]">
+          <span class="text-[11px] font-mono text-red-500 uppercase">👁️ DABBE PROTOKOLÜ v6.6</span>
+          <h2 class="horror-font text-2xl text-red-500">SENİ İZLİYORUZ...</h2>
+          <p class="text-xs font-mono text-red-200/80 leading-relaxed">
+            (2) Kamera ışığına bakma. Kira artış oranın %666 olarak güncellendi. Hemen çık butonuna basmayı dene bakalım...
+          </p>
+          <button type="button" class="chaos-bait-btn mt-2 w-full py-2 rounded bg-red-700 hover:bg-red-600 text-white text-xs font-mono font-bold">
+            ACİL TAHLİYE TALEBİ
           </button>
         </div>
       </div>
+
+      <!-- Ters Dönmüş Absürt Kart + Kaçan Kapatma Butonu -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center pt-2">
+        <div class="upside-card bg-black/75 border border-red-800 rounded-2xl p-5 text-center space-y-1">
+          <p class="font-mono text-xs text-red-400">BU KART BİLEREK TERS KONULDU</p>
+          <p class="horror-font text-xl text-red-300">TELEFONU ÇEVİRME, LANET ARTAR</p>
+        </div>
+
+        <div class="relative min-h-[140px] bg-black/60 border border-dashed border-red-700 rounded-2xl p-5 flex flex-col items-center justify-center text-center gap-3 overflow-hidden" id="escape-zone">
+          <p class="font-mono text-xs text-red-300">Siteden güvenli çıkış yapmak için aşağıdaki butona tıkla:</p>
+          <button type="button" id="runaway-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition-all duration-100">
+            🚪 SİTEDEN HEMEN ÇIK
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Alt Köşede Gizli / Küçük Şaka Bitirme Butonu -->
+    <div class="fixed bottom-3 left-3 z-50">
+      <button type="button" id="reveal-prank-btn" class="px-3 py-1.5 rounded-lg bg-black/75 hover:bg-stone-900 border border-red-900/60 text-[11px] text-red-300/70 hover:text-white font-mono transition-colors">
+        😇 Şakaydı (Sakinleş)
+      </button>
     </div>
   </div>
 
-  <!-- Toast Bildirimi -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 opacity-0 translate-y-2 transition-all duration-200">
-    <div class="bg-stone-900 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-lg flex items-center gap-2">
-      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-      <span id="toast-message"></span>
+  <!-- Kaotik Pop-up Katmanı -->
+  <div id="popup-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+
+  <!-- Şaka Bitti / Sürpriz Modalı -->
+  <div id="prank-reveal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-white text-stone-900 rounded-2xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border border-stone-200">
+      <div class="text-5xl">😂</div>
+      <h2 class="text-xl font-bold text-stone-900">ŞAKALANDIN!</h2>
+      <p class="text-sm text-stone-600 leading-relaxed">
+        Korkma, bilgisayarında hiçbir sorun yok — arkadaşın sana ufak bir <strong>"Lanetli Hukuk Sitesi"</strong> şakası hazırladı.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <button type="button" id="back-to-calm-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+          Normal Hukuk Sitesine Dön
+        </button>
+        <button type="button" id="back-to-chaos-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold">
+          🔥 Kaosu Tekrar Başlat
+        </button>
+      </div>
     </div>
   </div>
 
   <script>
-    const ARTICLES = [
-      {
-        id: 'tmk-683',
-        lawCode: 'TMK',
-        lawNumber: '4721',
-        lawName: 'Türk Medeni Kanunu',
-        category: 'Eşya Hukuku',
-        articleNo: 'Madde 683',
-        title: 'Mülkiyet hakkının içeriği',
-        keywords: ['mülkiyet', 'istihkak', 'elatmanın önlenmesi', 'müdahalenin meni', 'malik', 'eşya hukuku'],
-        officialText: [
-          '(1) Bir şeye malik olan kimse, hukuk düzeninin sınırları içinde, o şey üzerinde dilediği gibi kullanma, yararlanma ve tasarrufta bulunma yetkisine sahiptir.',
-          '(2) Malik, malını haksız olarak elinde bulunduran kimseye karşı istihkak davası açabileceği gibi, her türlü haksız elatmanın önlenmesini de dava edebilir.'
-        ],
-        citizen: {
-          summary: 'Bir malın (ev, arsa, araç gibi) sahibiyseniz, kanunların çizdiği sınırlar içinde onu dilediğiniz gibi kullanabilir, kiraya verip gelir elde edebilir veya satabilirsiniz. Biri malınıza izinsiz el koyarsa geri alabilir veya müdahalesini durdurabilirsiniz.',
-          example: 'Tapulu arsanıza komşunuz izinsiz duvar örüp girerse, malik sıfatıyla "elatmanın önlenmesi" (müdahalenin men’i) davası açarak bu haksız işgali durdurabilirsiniz.',
-          checklist: [
-            'Mülkiyet üç temel yetki verir: Kullanma, yararlanma ve tasarrufta bulunma.',
-            'Haksız işgalde "elatmanın önlenmesi", malın başkasının elinde tutulmasında "istihkak" davası açılır.'
-          ]
-        },
-        student: {
-          rationale: 'Eşya hukukunun en kapsamlı ayni hakkı olan mülkiyetin hem olumlu (kullanma, yararlanma, tasarruf) hem de koruyucu (dava) yönünü tek maddede düzenler.',
-          elements: [
-            { label: 'Olumlu Yetkiler', detail: 'Kullanma (usus), yararlanma (fructus) ve tasarrufta bulunma (abusus).' },
-            { label: 'İstihkak Davası', detail: 'Malikin, malını haksız olarak elinde bulunduran zilyede karşı malın geri verilmesini istediği ayni davadır.' },
-            { label: 'Elatmanın Önlenmesi', detail: 'Mülkiyet hakkına yönelik süregelen veya tekrarı muhtemel haksız saldırıların durdurulması davasıdır; kusur şartı aranmaz.' }
-          ],
-          glossary: [
-            { term: 'Ayni Hak', desc: 'Kişiye eşya üzerinde doğrudan hâkimiyet sağlayan ve herkese karşı ileri sürülebilen mutlak hak.' },
-            { term: 'İstihkak Davası', desc: 'Zilyetliği elinden çıkmış malikin, haksız zilyetten malın iadesini talep ettiği dava.' }
-          ],
-          quiz: {
-            question: 'TMK m. 683/2 kapsamında açılan elatmanın önlenmesi (müdahalenin men’i) davasında davalının kusurlu olması şart mıdır?',
-            answer: 'Hayır. Elatmanın önlenmesi ayni bir davadır; müdahalenin haksız olması yeterlidir, davalının kusuru aranmaz.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Uygulama ve Dava Seçimi İlkesi',
-              ref: 'TMK m. 683/2 (İstihkak ve Müdahalenin Men’i)',
-              summary: 'Taşınmaz maliki, tapuda kayıtlı taşınmazına haksız el atan kişiye karşı elatmanın önlenmesi ile birlikte koşulları varsa ecrimisil (haksız işgal tazminatı) ve kal (yıkım) taleplerini birleştirebilir.'
-            }
-          ],
-          proceduralNotes: [
-            'Taşınmazın aynına ilişkin davalarda taşınmazın bulunduğu yer mahkemesi kesin yetkilidir (HMK m. 12).',
-            'Paylı mülkiyette paydaşlardan her biri tek başına üçüncü kişiye karşı elatmanın önlenmesi davası açabilir (TMK m. 693/3).'
-          ]
-        },
-        related: ['tmk-2', 'tbk-347']
-      },
-      {
-        id: 'ttk-18',
-        lawCode: 'TTK',
-        lawNumber: '6102',
-        lawName: 'Türk Ticaret Kanunu',
-        category: 'Ticaret Hukuku',
-        articleNo: 'Madde 18',
-        title: 'Tacir olmanın hükümleri — Genel olarak',
-        keywords: ['tacir', 'basiretli iş adamı', 'iflas', 'ihtar', 'kep', 'noter', 'ticaret hukuku'],
-        officialText: [
-          '(1) Tacir, her türlü borcu için iflasa tabidir; ayrıca kanuna uygun bir ticaret unvanı seçmek, ticari işletmesini ticaret siciline tescil ettirmek ve bu Kanun hükümleri uyarınca gerekli ticari defterleri tutmakla da yükümlüdür.',
-          '(2) Her tacirin, ticaretine ait bütün faaliyetlerinde basiretli bir iş adamı gibi hareket etmesi gerekir.',
-          '(3) Tacirler arasında, diğer tarafı temerrüde düşürmeye, sözleşmeyi feshe, sözleşmeden dönmeye ilişkin ihbarlar veya ihtarlar noter aracılığıyla, taahhütlü mektupla, telgrafla veya güvenli elektronik imza kullanılarak kayıtlı elektronik posta sistemi ile yapılır.'
-        ],
-        citizen: {
-          summary: 'Şirketler ve tacirler, sıradan tüketicilere göre çok daha ağır hukuki sorumluluklar taşır. Ticari işlerinde ortalama bir vatandaştan değil, piyasa risklerini öngören "basiretli bir iş insanından" beklenen özeni göstermek zorundadırlar.',
-          example: 'İki şirket arasındaki bir ticari sözleşmeyi feshetmek için yalnızca WhatsApp mesajı veya sıradan e-posta atmak yerine noter, taahhütlü mektup veya KEP gibi resmi kanallar kullanılmalıdır.',
-          checklist: [
-            'Tacir, yalnızca ticari değil tüm borçlarından dolayı iflasa tabidir.',
-            'Tacirler arası fesih, dönme ve temerrüt bildirimleri noter, taahhütlü mektup, telgraf veya KEP ile yapılır.'
-          ]
-        },
-        student: {
-          rationale: 'Ticari hayatın hızı ve güven gereksinimi nedeniyle tacirlere sıradan kişilere göre daha yüksek özen yükümlülüğü ve ispat kolaylığı sağlayan özel bildirim şekilleri getirilmiştir.',
-          elements: [
-            { label: 'Basiretli İş Adamı Ölçütü (m. 18/2)', detail: 'Objektif bir özen ölçütüdür; tacirin kişisel deneyimsizliği mazeret sayılmaz.' },
-            { label: 'İhtar/İhbar Şekli (m. 18/3)', detail: 'Her iki tarafın da tacir olması halinde temerrüt, fesih ve dönme bildirimleri sayılan 4 kanalla yapılır (ispat şartı / geçerlilik tartışması).' },
-            { label: 'İflasa Tabi Olma (m. 18/1)', detail: 'Tacir, adi (ticari olmayan) borçları dâhil her türlü borcu için iflas yoluyla takip edilebilir.' }
-          ],
-          glossary: [
-            { term: 'Basiretli Tacir', desc: 'Ticari faaliyetinde piyasa koşullarını araştıran, öngörülü ve objektif yüksek özen gösteren tacir standardı.' },
-            { term: 'KEP', desc: 'Güvenli elektronik imza ile kullanılan Kayıtlı Elektronik Posta sistemi.' }
-          ],
-          quiz: {
-            question: 'TTK m. 18/3’te sayılan şekil şartı (noter, taahhütlü mektup, telgraf, KEP) hangi bildirimler için ve kimler arasında aranır?',
-            answer: 'Her iki tarafın da tacir olduğu ilişkilerde; diğer tarafı temerrüde düşürmeye, sözleşmeyi feshe veya sözleşmeden dönmeye ilişkin ihbar ve ihtarlar için aranır.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Yargıtay Uygulaması',
-              ref: '6102 s. TTK m. 18/2 & m. 18/3',
-              summary: 'Basiretli tacir ölçütü, sözleşmenin uyarlanması (TBK m. 138) ve fahiş cezai şartın indirilmesi (TTK m. 22) taleplerinde tacir aleyhine dar yorum yapılır; ekonomik dalgalanmalar kolayca öngörülemez sayılmaz.'
-            }
-          ],
-          proceduralNotes: [
-            'Ticari davalarda para alacağı ve tazminat taleplerinde dava açmadan önce zorunlu arabuluculuk dava şartıdır (TTK m. 5/A).',
-            'Tacirler arası ticari satımlarda ayıplı mal için 2 günlük (açık ayıp) ve 8 günlük (gizli/muayene) ihbar süreleri (TTK m. 23) unutulmamalıdır.'
-          ]
-        },
-        related: ['tbk-470', 'tmk-2']
-      },
-      {
-        id: 'tbk-470',
-        lawCode: 'TBK',
-        lawNumber: '6098',
-        lawName: 'Türk Borçlar Kanunu',
-        category: 'Borçlar Hukuku',
-        articleNo: 'Madde 470',
-        title: 'Eser sözleşmesi — Tanımı',
-        keywords: ['eser sözleşmesi', 'yüklenici', 'müteahhit', 'iş sahibi', 'istisna', 'sonuç taahhüdü'],
-        officialText: [
-          'Eser sözleşmesi, yüklenicinin bir eser meydana getirmeyi, işsahibinin de bunun karşılığında bir bedel ödemeyi üstlendiği sözleşmedir.'
-        ],
-        citizen: {
-          summary: 'Bir ustaya ev tadilatı yaptırmak, bir yazılımcıya web sitesi kodlatmak veya bir terziye elbise diktirmek "eser sözleşmesi"dir. Burada işi yapan kişi yalnızca çalışmayı değil, kararlaştırılan sonucu eksiksiz teslim etmeyi taahhüt eder.',
-          example: 'Bir müteahhitle anlaşıp mutfak dolabı yaptırdığınızda dolap ölçülere uymuyorsa, "ben çok uğraştım" demesi yeterli değildir; eser sözleşmesinde sonuç garantisi vardır.',
-          checklist: [
-            'Yüklenici bir sonuç (eser) meydana getirme, iş sahibi ise bedel ödeme borcu altındadır.',
-            'Eser maddi (bina, mobilya) veya maddi olmayan (yazılım, mimari proje) bir ürün olabilir.'
-          ]
-        },
-        student: {
-          rationale: 'İş görme sözleşmeleri içinde yer alan eser sözleşmesini, yalnızca özenli çalışma borcu yükleyen vekâlet ve hizmet sözleşmelerinden "sonuç taahhüdü" ölçütüyle ayırır.',
-          elements: [
-            { label: 'Eser Meydana Getirme', detail: 'Objektif olarak tespit edilebilir maddi veya gayrimaddi bir sonucun üretilmesi ya da mevcut şeyde değişiklik yapılması.' },
-            { label: 'Bedel (Ücret)', detail: 'Eser sözleşmesinin zorunlu unsurudur; bedelsiz ise vekâlet veya karma sözleşme gündeme gelir.' },
-            { label: 'Vekâletten Farkı', detail: 'Vekâlette vekil sonucu garanti etmez, yalnızca özenle iş görmeyi taahhüt eder; eser sözleşmesinde yüklenici sonucu garanti eder.' }
-          ],
-          glossary: [
-            { term: 'Yüklenici', desc: 'Eseri meydana getirip iş sahibine teslim etme borcu üstlenen taraf.' },
-            { term: 'Ayıba Karşı Tekeffül', desc: 'Yüklenicinin teslim ettiği eserdeki eksiklik ve bozukluklardan hukuken sorumlu olması.' }
-          ],
-          quiz: {
-            question: 'Bir avukatın dava takip etmesi ile bir yazılım şirketinin özel mobil uygulama geliştirmesi sırasıyla hangi sözleşme türlerine girer?',
-            answer: 'Avukatın dava takibi kural olarak vekâlet sözleşmesi (sonuç garantisi yok, özen borcu var); yazılım şirketinin belirli özelliklerde uygulama teslimi ise eser sözleşmesidir (sonuç taahhüdü var).'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Borçlar Özel Uygulaması',
-              ref: 'TBK m. 470 – m. 486 (Teslim ve Ayıp)',
-              summary: 'Estetik amaçlı tıbbi müdahaleler (örneğin güzellik amaçlı burun estetiği) tedavi amaçlı müdahalelerden ayrılarak sonuç taahhüdü içermesi nedeniyle uygulamada eser sözleşmesi hükümlerine tabi tutulmaktadır.'
-            }
-          ],
-          proceduralNotes: [
-            'İş sahibi eserin tesliminden sonra işlerin olağan akışına göre imkân bulur bulmaz eseri gözden geçirmek ve ayıpları uygun sürede yükleniciye bildirmek zorundadır (TBK m. 474).',
-            'Eser sözleşmesinden doğan alacaklarda zamanaşımı kural olarak 5 yıl, yüklenicinin ağır kusurunda 20 yıldır (TBK m. 478).'
-          ]
-        },
-        related: ['tbk-347', 'ttk-18']
-      },
-      {
-        id: 'tck-141',
-        lawCode: 'TCK',
-        lawNumber: '5237',
-        lawName: 'Türk Ceza Kanunu',
-        category: 'Ceza Hukuku',
-        articleNo: 'Madde 141',
-        title: 'Hırsızlık',
-        keywords: ['hırsızlık', 'taşınır mal', 'zilyet', 'rızası olmadan', 'ceza özel', 'malvarlığı'],
-        officialText: [
-          '(1) Zilyedinin rızası olmadan başkasına ait taşınır bir malı, kendisine veya başkasına bir yarar sağlamak maksadıyla bulunduğu yerden alan kimseye bir yıldan üç yıla kadar hapis cezası verilir.'
-        ],
-        citizen: {
-          summary: 'Başkasına ait taşınabilir bir eşyayı (telefon, bisiklet, cüzdan gibi), o eşyayı elinde bulunduran kişinin izni olmadan, kendine veya bir başkasına menfaat sağlamak için bulunduğu yerden almak hırsızlık suçudur.',
-          example: 'Bir masanın üzerinde duran başkasının telefonunu sahibinin izni olmadan alıp çantasına koyan kişi, mal üzerinde kendi hâkimiyetini kurduğu anda suç oluşur.',
-          checklist: [
-            'Suçun konusu yalnızca "taşınır" mallardır (arsa/daire gibi taşınmazlar bu suça konu olmaz).',
-            'Temel halinde 1 yıldan 3 yıla kadar hapis cezası öngörülür; nitelikli hallerde (TCK m. 142) ceza artar.'
-          ]
-        },
-        student: {
-          rationale: 'Malvarlığına karşı suçlar bölümünün temel suç tipidir; zilyetliği ve mülkiyeti, cebir/tehdit olmaksızın yapılan izinsiz alma fiillerine karşı korur.',
-          elements: [
-            { label: 'Maddi Konu', detail: 'Başkasına ait taşınır mal (malik kendi malını çalamaz).' },
-            { label: 'Fiil (Hareket)', detail: 'Zilyedinin rızası olmadan malı bulunduğu yerden almak (zilyedin hâkimiyetine son verip yeni hâkimiyet kurmak).' },
-            { label: 'Manevi Unsur', detail: 'Kast + özel kast: "kendisine veya başkasına bir yarar sağlamak maksadı".' }
-          ],
-          glossary: [
-            { term: 'Zilyet', desc: 'Malın sahibi olmasa dahi o an mal üzerinde fiili hâkimiyeti elinde bulunduran kişi (ör. kiracı, emanet alan).' },
-            { term: 'Yağma ile Farkı', desc: 'Hırsızlıkta rıza dışı gizli/açık alma vardır; cebir veya tehdit kullanılırsa suç yağmaya (TCK m. 148) dönüşür.' }
-          ],
-          quiz: {
-            question: 'Kiraladığı otomobili tamirciye bırakan kiracının rızası olmadan araç tamirci önünden çalınırsa, malın sahibi kiracı olmadığı halde hırsızlık suçu oluşur mu?',
-            answer: 'Evet. TCK m. 141 malikin değil "zilyedinin rızası olmadan" alınmasını arar; mal başkasına ait taşınır mal olduğu için suç oluşur.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Yargıtay 6. Ceza Dairesi',
-              ref: 'E. 2020/7813, K. 2021/6378',
-              summary: 'Anahtarı üzerinde unutulan motorlu aracı çalan failin eylemi TCK m. 142/1-e (adet gereği açıkta bırakılmış eşya) değil, TCK m. 141/1 kapsamındaki basit hırsızlık suçunu oluşturur.'
-            },
-            {
-              court: 'Yargıtay 2. Ceza Dairesi',
-              ref: 'E. 2021/16732, K. 2022/6361',
-              summary: 'Açık alanda telefon alım satımı için konuşurken müştekinin incelemek üzere verdiği telefonu parasını ödemeden alıp kaçan sanığın eylemi dolandırıcılık değil, TCK m. 141 kapsamında basit hırsızlıktır.'
-            }
-          ],
-          proceduralNotes: [
-            'Basit hırsızlıkta görevli mahkeme Asliye Ceza Mahkemesi olup dava zamanaşımı 8 yıldır.',
-            'Malın değerinin az olması halinde TCK m. 145 (cezada indirim veya ceza vermekten vazgeçme) ve zarar giderilirse TCK m. 168 (etkin pişmanlık) mutlaka gözetilmelidir.'
-          ]
-        },
-        related: ['tck-25', 'tmk-683']
-      },
-      {
-        id: 'iyuk-2',
-        lawCode: 'İYUK',
-        lawNumber: '2577',
-        lawName: 'İdari Yargılama Usulü Kanunu',
-        category: 'İdare Yargılaması',
-        articleNo: 'Madde 2',
-        title: 'İdari dava türleri ve idari yargı yetkisinin sınırı',
-        keywords: ['iptal davası', 'tam yargı', 'idari yargı', 'idare mahkemesi', '60 gün', 'yürütmeyi durdurma', 'iyuk'],
-        officialText: [
-          '(1) İdari dava türleri şunlardır:',
-          'a) İdarî işlemler hakkında yetki, şekil, sebep, konu ve maksat yönlerinden biri ile hukuka aykırı olduklarından dolayı iptalleri için menfaatleri ihlâl edilenler tarafından açılan iptal davaları,',
-          'b) İdari eylem ve işlemlerden dolayı kişisel hakları doğrudan muhtel olanlar tarafından açılan tam yargı davaları,',
-          'c) Tahkim yolu öngörülen imtiyaz şartlaşma ve sözleşmelerinden doğan uyuşmazlıklar hariç, kamu hizmetlerinden birinin yürütülmesi için yapılan her türlü idari sözleşmelerden dolayı taraflar arasında çıkan uyuşmazlıklara ilişkin davalar.'
-        ],
-        citizen: {
-          summary: 'Devlet kurumlarının (belediye, bakanlık, üniversite vb.) hukuka aykırı bir kararını ortadan kaldırmak için "iptal davası", bu işlem veya eylem yüzünden uğradığınız maddi/manevi zararın ödenmesi için "tam yargı davası" açabilirsiniz.',
-          example: 'Bir belediyenin hukuka aykırı yıkım veya ruhsat iptali kararına karşı idare mahkemesinde iptal davası açılır; işlem uygulanırsa telafisi güç zarar doğacaksa "yürütmenin durdurulması" da istenir.',
-          checklist: [
-            'Genel dava açma süresi idare mahkemelerinde 60 gün, vergi mahkemelerinde 30 gündür (İYUK m. 7).',
-            'İptal davasında "menfaat ihlali", tam yargı davasında "kişisel hak ihlali" aranır.'
-          ]
-        },
-        student: {
-          rationale: 'İdari yargıda açılabilecek davaları sınırlı olarak (numerus clausus) sayar ve idari işlemin 5 hukuka uygunluk unsurunu (yetki, şekil, sebep, konu, maksat) belirler.',
-          elements: [
-            { label: 'İptal Davası (5 Unsur)', detail: 'Yetki, şekil, sebep, konu ve maksat unsurlarından biri yönünden hukuka aykırılık denetimi yapılır; menfaat ihlali yeterlidir.' },
-            { label: 'Tam Yargı Davası', detail: 'İdari işlem veya eylem nedeniyle doğrudan kişisel hakkı ihlal edilenin tazminat/iade talep ettiği davadır.' },
-            { label: 'Yargı Yetkisinin Sınırı', detail: 'İdari yargı yalnızca hukuka uygunluk denetimi yapar; yerindelik denetimi yapamaz ve idare yerine geçerek işlem tesis edemez.' }
-          ],
-          glossary: [
-            { term: 'Menfaat İhlali', desc: 'İptal davası açabilmek için gereken kişisel, güncel ve meşru ilgi.' },
-            { term: 'Yürütmenin Durdurulması (İYUK m. 27)', desc: 'Açıkça hukuka aykırılık + telafisi güç/imkânsız zarar şartlarının birlikte varlığında işlemin geçici olarak durdurulması.' }
-          ],
-          quiz: {
-            question: 'İptal davası ile tam yargı davası arasındaki davacı ehliyeti (menfaat / hak) farkı nedir?',
-            answer: 'İptal davasında "menfaat ihlali" yeterli iken, tam yargı davasında "kişisel hakkın doğrudan ihlal edilmiş olması" gerekir.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'İdari Yargı Usul İlkeleri',
-              ref: '2577 s. İYUK m. 2, m. 7 & m. 27',
-              summary: 'İptal kararı idari işlemi tesis edildiği tarihten itibaren geçmişe etkili olarak (ex tunc) ortadan kaldırır ve yalnızca taraflar için değil ilgili herkes (erga omnes) için sonuç doğurur.'
-            }
-          ],
-          proceduralNotes: [
-            'Dava açma süresi kural olarak yazılı bildirimi izleyen günden itibaren İdare Mahkemesinde 60 gün, Vergi Mahkemesinde 30 gündür (İYUK m. 7).',
-            'İdari eylemlerden doğan tam yargı davalarında dava açmadan önce ilgili idareye 1 yıl (her halde 5 yıl) içinde ön başvuru yapılması zorunludur (İYUK m. 13).'
-          ]
-        },
-        related: ['hmk-29', 'tmk-2']
-      },
-      {
-        id: 'is-17',
-        lawCode: 'İşK',
-        lawNumber: '4857',
-        lawName: 'İş Kanunu',
-        category: 'İş Hukuku',
-        articleNo: 'Madde 17',
-        title: 'Süreli fesih',
-        keywords: ['ihbar süresi', 'ihbar tazminatı', 'işten çıkış', 'istifa', 'bildirim süresi', 'fesih'],
-        officialText: [
-          'Belirsiz süreli iş sözleşmelerinin feshinden önce durumun diğer tarafa bildirilmesi gerekir.',
-          'İş sözleşmeleri; a) İşi altı aydan az sürmüş olan işçi için iki hafta, b) İşi altı aydan birbuçuk yıla kadar sürmüş olan işçi için dört hafta, c) İşi birbuçuk yıldan üç yıla kadar sürmüş olan işçi için altı hafta, d) İşi üç yıldan fazla sürmüş işçi için sekiz hafta sonra feshedilmiş sayılır.',
-          'Bu süreler asgari olup sözleşmeler ile artırılabilir. Bildirim şartına uymayan taraf, bildirim süresine ilişkin ücret tutarında tazminat ödemek zorundadır.'
-        ],
-        citizen: {
-          summary: 'Belirsiz süreli bir işten ayrılırken veya işveren sizi çıkarırken karşı tarafa çalışma sürenize göre 2 ile 8 hafta önceden haber vermek gerekir.',
-          example: 'Bir işyerinde 2 yıldır çalışan kişi ayrılmadan en az 6 hafta önce bildirim yapmalıdır; işveren de haber vermeden çıkarırsa 6 haftalık ücret tutarında ihbar tazminatı öder.',
-          checklist: [
-            '6 aydan az: 2 hafta | 6 ay – 1,5 yıl: 4 hafta | 1,5 – 3 yıl: 6 hafta | 3+ yıl: 8 hafta.',
-            'İşveren bildirim süresine ait ücreti peşin ödeyerek sözleşmeyi derhal feshedebilir.'
-          ]
-        },
-        student: {
-          rationale: 'Belirsiz süreli iş sözleşmesinin ani sona ermesinden doğacak ekonomik mağduriyeti önlemek için taraflara önel (bildirim süresi) tanır.',
-          elements: [
-            { label: 'Nispi Emredicilik', detail: 'Süreler asgaridir; sözleşmeyle artırılabilir ancak azaltılamaz.' },
-            { label: 'İhbar Tazminatı', detail: 'Usulsüz fesihte bildirim süresine uymayan tarafça ödenen tazminattır.' }
-          ],
-          glossary: [
-            { term: 'Bildirim Öneli', desc: 'Sözleşmenin sona ermesi için karşı tarafa tanınması gereken kanuni bekleme süresi.' }
-          ],
-          quiz: {
-            question: '2 yıl 4 aydır çalışan işçinin belirsiz süreli sözleşmesinde asgari bildirim süresi kaç haftadır?',
-            answer: '6 haftadır (1,5 yıldan 3 yıla kadar çalışma süresi dilimi).'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Yargıtay 9. Hukuk Dairesi',
-              ref: 'E. 2016/25192, K. 2020/10125, T. 01.10.2020',
-              summary: 'Bildirim süresi içinde sözleşme tüm hak ve borçlarıyla devam eder; bu sürede doğan haklı nedenle derhal fesih mümkündür.'
-            },
-            {
-              court: 'Yargıtay 9. Hukuk Dairesi',
-              ref: 'E. 2025/5877, K. 2025/9141, T. 25.11.2025',
-              summary: 'İhbar tazminatı hesabında aynı işverendeki aralıklı çalışma dönemleri birleştirilmez; her dönem kendi süresiyle değerlendirilir.'
-            }
-          ],
-          proceduralNotes: [
-            'İhbar tazminatı davalarında dava şartı arabuluculuk zorunludur.'
-          ]
-        },
-        related: ['tbk-347', 'tmk-2']
-      },
-      {
-        id: 'tbk-347',
-        lawCode: 'TBK',
-        lawNumber: '6098',
-        lawName: 'Türk Borçlar Kanunu',
-        category: 'Borçlar Hukuku',
-        articleNo: 'Madde 347',
-        title: 'Konut ve çatılı işyeri kiralarında bildirim yoluyla sona erme',
-        keywords: ['kira', 'ev sahibi', 'kiracı', 'tahliye', 'on yıllık uzama', '15 gün'],
-        officialText: [
-          '(1) Konut ve çatılı işyeri kiralarında kiracı, belirli süreli sözleşmelerin süresinin bitiminden en az onbeş gün önce bildirimde bulunmadıkça, sözleşme aynı koşullarla bir yıl için uzatılmış sayılır. Kiraya veren, sözleşme süresinin bitimine dayanarak sözleşmeyi sona erdiremez. Ancak, on yıllık uzama süresi sonunda kiraya veren, bu süreyi izleyen her uzama yılının bitiminden en az üç ay önce bildirimde bulunmak koşuluyla, herhangi bir sebep göstermeksizin sözleşmeye son verebilir.',
-          '(2) Belirsiz süreli kira sözleşmelerinde, kiracı her zaman, kiraya veren ise kiranın başlangıcından on yıl geçtikten sonra, genel hükümlere göre fesih bildirimiyle sözleşmeyi sona erdirebilirler.'
-        ],
-        citizen: {
-          summary: '1 yıllık kira sözleşmesi bitince ev sahibi yalnızca "süre doldu" diye sizi çıkaramaz. Kiracı 15 gün önceden çıkacağını yazılı bildirmezse sözleşme 1 yıl daha otomatik uzar.',
-          example: 'Ev sahibi özel bir tahliye sebebi olmadan ancak 10 yıllık uzama süresi dolduktan sonra en az 3 ay önceden yazılı bildirimle sözleşmeyi bitirebilir.',
-          checklist: [
-            'Kiracı çıkış bildirimi: En az 15 gün önce (yazılı).',
-            'Ev sahibinin sebepsiz feshi: 10 yıllık uzama süresi sonrası en az 3 ay önce yazılı bildirim.'
-          ]
-        },
-        student: {
-          rationale: 'Konut ve çatılı işyeri kiralarında kiracıyı korumak amacıyla kiraya verenin olağan fesih hakkını 10 yıllık uzama süresiyle sınırlar.',
-          elements: [
-            { label: 'Kiracının Hakkı', detail: 'Bitimden en az 15 gün önce yazılı bildirimle sözleşmeyi sona erdirebilir.' },
-            { label: 'Kiraya Verenin Sınırı', detail: 'İlk sözleşme süresi + 10 yıllık uzama süresi dolmadan sırf süre bitimine dayanarak feshedemez.' }
-          ],
-          glossary: [
-            { term: 'Uzama Süresi', desc: 'İlk belirli kira süresinin bitiminden sonra sözleşmenin birer yıllık dönemlerle uzadığı dönem.' }
-          ],
-          quiz: {
-            question: '1 yıllık konut kira sözleşmesinde 10 yıllık uzama süresi hesabına ilk 1 yıllık sözleşme süresi dâhil midir?',
-            answer: 'Hayır. Önce ilk 1 yıllık sözleşme süresi dolar, ardından 10 yıllık uzama süresi başlar.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Uygulama İlkesi',
-              ref: 'TBK m. 347 & m. 348',
-              summary: 'Fesih bildiriminin yazılı olması geçerlilik şartıdır ve 3 aylık sürenin hesabında bildirimin kiracıya ulaştığı (tebliğ) tarih esas alınır.'
-            }
-          ],
-          proceduralNotes: [
-            'Tahliye davalarında dava şartı arabuluculuk zorunludur.'
-          ]
-        },
-        related: ['tbk-470', 'tmk-683']
-      },
-      {
-        id: 'tkhk-11',
-        lawCode: 'TKHK',
-        lawNumber: '6502',
-        lawName: 'Tüketicinin Korunması Hakkında Kanun',
-        category: 'Tüketici Hukuku',
-        articleNo: 'Madde 11',
-        title: 'Tüketicinin seçimlik hakları',
-        keywords: ['ayıplı mal', 'iade', 'değişim', 'onarım', 'tüketici', '30 iş günü'],
-        officialText: [
-          '(1) Malın ayıplı olduğunun anlaşılması durumunda tüketici; a) Sözleşmeden dönme, b) Ayıp oranında bedelden indirim isteme, c) Ücretsiz onarım isteme, ç) İmkân varsa ayıpsız misli ile değiştirilmesini isteme seçimlik haklarından birini kullanabilir. Satıcı bu talebi yerine getirmekle yükümlüdür.',
-          '(4) Ücretsiz onarım veya değişim talebi azami otuz iş günü (konut ve tatil amaçlı taşınmazlarda altmış iş günü) içinde yerine getirilmelidir.'
-        ],
-        citizen: {
-          summary: 'Aldığınız ürün bozuk çıkarsa satıcının sadece tamir önermesini kabul etmek zorunda değilsiniz; para iadesi, indirim, ücretsiz onarım veya yenisiyle değişim haklarından dilediğinizi seçebilirsiniz.',
-          example: 'Yeni alınan telefonda üretim hatası varsa 30 iş günü sınırı içinde ücretsiz onarım ya da doğrudan iade/değişim istenebilir.',
-          checklist: [
-            'Seçim hakkı satıcıya değil tüketiciye aittir.',
-            'Ayıplı mal zamanaşımı kural olarak teslimden itibaren 2 yıldır.'
-          ]
-        },
-        student: {
-          rationale: 'Tüketiciye tek taraflı yenilik doğuran 4 seçimlik hak tanıyarak satıcı karşısında etkin koruma sağlar.',
-          elements: [
-            { label: 'Muhatap', detail: 'Dönme ve indirim yalnızca satıcıya; onarım ve değişim üretici/ithalatçıya karşı da kullanılabilir.' }
-          ],
-          glossary: [
-            { term: 'Yenilik Doğuran Hak', desc: 'Tek taraflı irade beyanıyla yeni hukuki durum kuran veya sona erdiren hak.' }
-          ],
-          quiz: {
-            question: 'Ücretsiz onarım ve değişim hakları satıcı dışında kimlere karşı ileri sürülebilir?',
-            answer: 'Üretici veya ithalatçıya karşı da ileri sürülebilir (TKHK m. 11/2).'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Kanuni Sorumluluk',
-              ref: '6502 s. TKHK m. 11 & m. 12',
-              summary: 'Ayıp ağır kusur veya hile ile gizlenmişse 2 yıllık zamanaşımı uygulanmaz.'
-            }
-          ],
-          proceduralNotes: [
-            'Parasal sınıra göre Tüketici Hakem Heyeti veya zorunlu arabuluculuk sonrası Tüketici Mahkemesi görevlidir.'
-          ]
-        },
-        related: ['tbk-470', 'tmk-2']
-      },
-      {
-        id: 'tmk-2',
-        lawCode: 'TMK',
-        lawNumber: '4721',
-        lawName: 'Türk Medeni Kanunu',
-        category: 'Medeni Hukuk',
-        articleNo: 'Madde 2',
-        title: 'Dürüst davranma',
-        keywords: ['dürüstlük kuralı', 'hakkın kötüye kullanılması', 'objektif iyiniyet'],
-        officialText: [
-          'Herkes, haklarını kullanırken ve borçlarını yerine getirirken dürüstlük kurallarına uymak zorundadır.',
-          'Bir hakkın açıkça kötüye kullanılmasını hukuk düzeni korumaz.'
-        ],
-        citizen: {
-          summary: 'Kanuni bir hakkınız olsa bile bunu sırf başkasına zarar vermek veya dürüstlüğe aykırı biçimde kullanmak hukuken korunmaz.',
-          example: 'Kendi arsasına hiçbir işlevi olmadan sırf komşunun ışığını kesmek için yüksek duvar örmek hakkın kötüye kullanılması sayılabilir.',
-          checklist: [
-            'Özel hukukun tamamına hâkim temel ilkedir.'
-          ]
-        },
-        student: {
-          rationale: 'Katı kural uygulamasının adaletsiz sonuçlarını önleyen en üst düzey objektif iyiniyet ilkesidir.',
-          elements: [
-            { label: 'TMK m. 2 vs. m. 3', detail: 'm. 2 objektif dürüstlük davranışını, m. 3 hak kazanımındaki sübjektif iyiniyeti düzenler.' }
-          ],
-          glossary: [
-            { term: 'Objektif İyiniyet', desc: 'Orta zekâlı, dürüst ve makul kişiden beklenen davranış ölçütü.' }
-          ],
-          quiz: {
-            question: 'Hakkın kötüye kullanılması defi midir, itiraz mıdır?',
-            answer: 'İtirazdır; taraflar ileri sürmese dahi dosyadan anlaşılıyorsa hâkim tarafından resen dikkate alınır.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Genel İlke',
-              ref: 'TMK m. 2 & HMK m. 29',
-              summary: 'Hakkın kötüye kullanılması itiraz niteliğinde olup yargılamanın her aşamasında resen gözetilir.'
-            }
-          ],
-          proceduralNotes: [
-            'Sözleşmelerin yorumu ve aşırı ifa güçlüğünde uyarlama taleplerinin temel dayanağıdır.'
-          ]
-        },
-        related: ['hmk-29', 'tmk-683']
-      },
-      {
-        id: 'tck-25',
-        lawCode: 'TCK',
-        lawNumber: '5237',
-        lawName: 'Türk Ceza Kanunu',
-        category: 'Ceza Hukuku',
-        articleNo: 'Madde 25',
-        title: 'Meşru savunma ve zorunluluk hali',
-        keywords: ['meşru savunma', 'zorunluluk hali', 'orantılılık', 'haksız saldırı'],
-        officialText: [
-          '(1) Gerek kendisine ve gerek başkasına ait bir hakka yönelmiş, gerçekleşen, gerçekleşmesi veya tekrarı muhakkak olan haksız bir saldırıyı o anda hal ve koşullara göre saldırı ile orantılı biçimde defetmek zorunluluğu ile işlenen fiillerden dolayı faile ceza verilmez.',
-          '(2) Gerek kendisine gerek başkasına ait bir hakka yönelik olup, bilerek neden olmadığı ve başka suretle korunmak olanağı bulunmayan ağır ve muhakkak bir tehlikeden kurtulmak veya başkasını kurtarmak zorunluluğu ile ve tehlikenin ağırlığı ile konu ve kullanılan vasıta arasında orantı bulunmak koşulu ile işlenen fiillerden dolayı faile ceza verilmez.'
-        ],
-        citizen: {
-          summary: 'Devam eden haksız bir saldırıyı o anda ve orantılı biçimde durdurmak (meşru savunma) ya da kendi kusurunuz olmayan ağır bir tehlikeden başka çıkış yolu kalmadığı için kurtulmak (zorunluluk hali) durumunda ceza verilmez.',
-          example: 'Saldırı bittikten sonra intikam için karşılık vermek meşru savunma sayılmaz; savunma saldırı anında ve orantılı olmalıdır.',
-          checklist: [
-            'Meşru savunmada haksız saldırı + orantılı savunma gerekir.',
-            'Zorunluluk halinde ağır tehlike + bilerek neden olmama + başka çıkış yolu bulunmaması gerekir.'
-          ]
-        },
-        student: {
-          rationale: 'Meşru savunma (hukuka uygunluk nedeni) ve zorunluluk halini (kusurluluğu kaldıran neden) düzenler.',
-          elements: [
-            { label: 'Meşru Savunma (m. 25/1)', detail: 'Haksız saldırı, saldırı anında zorunluluk ve orantılılık.' },
-            { label: 'Zorunluluk Hali (m. 25/2)', detail: 'Ağır ve muhakkak tehlike, bilerek sebep olmama, başka kurtulma imkânı bulunmaması.' }
-          ],
-          glossary: [
-            { term: 'Hukuka Uygunluk Nedeni', desc: 'Fiilin hukuka aykırılığını ortadan kaldıran ve beraat gerektiren neden.' }
-          ],
-          quiz: {
-            question: 'Meşru savunma ile zorunluluk halinde verilen mahkeme kararları (CMK m. 223) arasındaki fark nedir?',
-            answer: 'Meşru savunmada beraat, zorunluluk halinde ceza verilmesine yer olmadığı (CVYOK) kararı verilir.'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Yargıtay Ceza Genel Kurulu',
-              ref: 'E. 2018/244, K. 2018/580',
-              summary: 'Haksız saldırıyı o andaki hal ve koşullara göre orantılı biçimde defetme zorunluluğu meşru savunma kapsamındadır.'
-            },
-            {
-              court: 'Yargıtay 8. Ceza Dairesi',
-              ref: 'E. 2019/6403, K. 2022/3403',
-              summary: 'Başkasını yaralayan kişiyi durdurmak için yapılan fiilde TCK m. 25/2 zorunluluk hali koşulları oluşmuştur.'
-            }
-          ],
-          proceduralNotes: [
-            'Sınırın mazur görülebilecek heyecan, korku veya telaşla aşılması halinde TCK m. 27/2 birlikte değerlendirilmelidir.'
-          ]
-        },
-        related: ['tck-141', 'tmk-2']
-      },
-      {
-        id: 'hmk-29',
-        lawCode: 'HMK',
-        lawNumber: '6100',
-        lawName: 'Hukuk Muhakemeleri Kanunu',
-        category: 'Medeni Usul',
-        articleNo: 'Madde 29',
-        title: 'Dürüst davranma ve doğruyu söyleme yükümlülüğü',
-        keywords: ['dürüst davranma', 'doğruyu söyleme', 'medeni usul', 'vakıa', 'yargılama ilkeleri'],
-        officialText: [
-          '(1) Taraflar, dürüstlük kuralına uygun davranmak zorundadırlar.',
-          '(2) Taraflar, davanın dayanağı olan vakıalara ilişkin açıklamalarını gerçeğe uygun bir biçimde yapmakla yükümlüdürler.'
-        ],
-        citizen: {
-          summary: 'Mahkemede taraflar olayları gerçeğe uygun anlatmak ve davayı kötü niyetle uzatmamak zorundadır.',
-          example: 'Ödenmiş bir borç için bile bile yeniden dava açmak veya gerçeğe aykırı beyanda bulunmak bu kurala aykırıdır.',
-          checklist: [
-            'Dava dilekçesinde ve duruşmalarda gerçeğe uygun beyan zorunludur.'
-          ]
-        },
-        student: {
-          rationale: 'TMK m. 2’nin medeni yargılama hukukundaki karşılığıdır; usul ekonomisi (HMK m. 30) ve maddi gerçeğe ulaşmayı destekler.',
-          elements: [
-            { label: 'Kapsam', detail: 'Doğruyu söyleme yükümlülüğü maddi vakıalara ilişkindir; hukuki nitelendirme hâkime aittir (HMK m. 33).' }
-          ],
-          glossary: [
-            { term: 'Vakıa', desc: 'Davada iddia veya savunmaya dayanak yapılan somut maddi olay.' }
-          ],
-          quiz: {
-            question: 'HMK m. 29’daki doğruyu söyleme yükümlülüğü hukuki sebepleri mi, maddi vakıaları mı kapsar?',
-            answer: 'Davanın dayanağı olan maddi vakıaları kapsar; Türk hukukunu hâkim resen uygular (HMK m. 33).'
-          }
-        },
-        lawyer: {
-          precedents: [
-            {
-              court: 'Medeni Usul İlkeleri',
-              ref: 'HMK m. 24, m. 29, m. 30 & m. 327',
-              summary: 'Dürüstlük kuralına aykırı usul işlemleri yapan taraf, davada haklı çıksa bile bu giderlerden sorumlu tutulabilir.'
-            }
-          ],
-          proceduralNotes: [
-            'Tasarruf ilkesi (HMK m. 24) ve taleple bağlılık ilkesi (HMK m. 26) ile birlikte değerlendirilir.'
-          ]
-        },
-        related: ['tmk-2', 'iyuk-2']
-      }
+    const POPUP_MESSAGES = [
+      { title: '⚠️ DABBE.EXE BAĞLANDI', body: 'Arkandaki kapı kilitli mi? Ses geldi sanki...', accent: 'border-red-600 bg-black text-red-100' },
+      { title: '🔥 MADDE 666 YÜRÜRLÜKTE', body: 'Türk Cehennem Kanunu uyarınca bu sayfadan çıkış yasaklandı!', accent: 'border-red-500 bg-red-950 text-red-100' },
+      { title: '👁️ YARGITAY 666. DAİRE', body: 'Temyiz talebiniz reddedildi. Ruhunuz haczedilmiştir.', accent: 'border-amber-500 bg-black text-amber-100' },
+      { title: '💀 EŞYA HUKUKU UYARISI', body: 'Bu ekranın zilyetliği artık bizde. Geri alamazsın.', accent: 'border-red-700 bg-zinc-950 text-red-200' },
+      { title: '🩸 SİSTEM HATASI: 0x666', body: 'Hukuk literatürü alev aldı! Tüm maddeler birbirine girdi!', accent: 'border-rose-500 bg-black text-rose-100' },
+      { title: '⚡ KIYAMET BİLDİRİMİ', body: 'Kira artış oranı %666 olarak güncellendi. İtiraz süresi: 0 saniye.', accent: 'border-orange-500 bg-stone-950 text-orange-100' },
+      { title: '👹 KAPATMAYA ÇALIŞMA', body: 'Bir pencere kapatırsan ikisi daha açılır... Denemek ister misin?', accent: 'border-red-600 bg-red-950 text-white' },
+      { title: '📜 TCK m. 666 / FIKRA 13', body: 'Gece yarısı hukuk sitesine girmek ağırlaştırıcı sebeptir.', accent: 'border-red-500 bg-black text-red-200' },
+      { title: '🕳️ BOYUT KAPISI AÇILDI', body: '3. Sınıf Vize soruları karanlık boyuta taşındı!', accent: 'border-purple-500 bg-black text-purple-100' }
     ];
 
-    // 3. SINIF HUKUK DERSLERİ DETAYLI MÜFREDAT VERİSİ
-    const COURSES_3RD_YEAR = [
-      {
-        id: 'esya',
-        code: 'HUK 301',
-        name: 'Eşya Hukuku',
-        mainLaw: '4721 sayılı Türk Medeni Kanunu (4. Kitap)',
-        term: 'Yıllık / Güz & Bahar',
-        color: 'emerald',
-        overview: 'Kişilerin taşınır ve taşınmaz mallar üzerindeki doğrudan hâkimiyetini (zilyetlik, tapu sicili, mülkiyet ve sınırlı ayni haklar) inceleyen temel özel hukuk dersidir.',
-        linkedArticles: ['tmk-683', 'tmk-2'],
-        units: [
-          {
-            id: 'esya-u1',
-            title: '1. Eşya Kavramı, Ayni Haklar ve Hâkim İlkeler',
-            summary: 'Ayni hakların mutlak niteliği; sınırlı sayı (numerus clausus), aleniyet, belirlilik, kamuya güven ve sebebe bağlılık (illilik) ilkeleri.',
-            keyPoints: [
-              'Taşınırda aleniyet aracı zilyetlik, taşınmazda tapu sicilidir.',
-              'Taşınmaz mülkiyetinin devrinde tescil sebebe bağlıdır (geçersiz sözleşmeye dayalı tescil yolsuz tescildir).'
-            ]
-          },
-          {
-            id: 'esya-u2',
-            title: '2. Zilyetlik ve Zilyetliğin Korunması',
-            summary: 'Asli/fer’i zilyetlik, dolaylı/dolaysız zilyetlik, zilyetliğin devri yolları (teslimsiz devir: kısa elden teslim, hükmen teslim, zilyetliğin havalesi) ve taşınır davası.',
-            keyPoints: [
-              'Zilyetlik bir hak değil fiili hâkimiyettir; gasp ve saldırıya karşı kuvvet kullanma ve zilyetlik davalarıyla korunur.',
-              'Emin sıfatıyla zilyetten iyiniyetle ayni hak kazanımı (TMK m. 988) ile elden rıza dışı çıkan mallarda 5 yıllık taşınır davası ayrımı sınavların vazgeçilmezidir.'
-            ]
-          },
-          {
-            id: 'esya-u3',
-            title: '3. Tapu Sicili ve Yolsuz Tescil',
-            summary: 'Ana ve yardımcı siciller, tescil, şerh (kişisel haklar, tasarruf yetkisi kısıtlamaları, geçici tescil), beyanlar ve tapuya güven ilkesi (TMK m. 1023).',
-            keyPoints: [
-              'Tapu sicilindeki yolsuz tescile iyiniyetle dayanarak ayni hak kazanan üçüncü kişinin kazanımı korunur (TMK m. 1023).',
-              'Devletin tapu sicilinin tutulmasından doğan sorumluluğu kusursuz sorumluluktur (TMK m. 1007).'
-            ]
-          },
-          {
-            id: 'esya-u4',
-            title: '4. Mülkiyet Hakkı, Paylı/Elbirliği Mülkiyeti ve Sınırlı Ayni Haklar',
-            summary: 'TMK m. 683 uyarınca mülkiyetin içeriği, istihkak ve elatmanın önlenmesi davaları, paylı mülkiyette yasal önalım hakkı, irtifak hakları ve taşınmaz rehni (ipotek).',
-            keyPoints: [
-              'Paylı mülkiyette her paydaş kendi payı üzerinde serbestçe tasarruf edebilir; elbirliği mülkiyetinde kural olarak oybirliği gerekir.',
-              'İpotekte sabit dereceler sistemi geçerlidir; ön sıradaki ipotek kalkınca arka sıra kendiliğinden ilerlemez (boş dereceye ilerleme sözleşmesi yoksa).'
-            ]
-          }
-        ],
-        examTraps: [
-          'Yolsuz tescilde TMK m. 1023 yalnızca iyiniyetli 3. kişiyi korur; doğrudan yolsuz tescilin tarafı olan kişi bu korumadan yararlanamaz.',
-          'İstihkak davası haksız zilyetten malın geri alınması, elatmanın önlenmesi ise devam eden haksız müdahalenin durdurulması içindir.'
-        ],
-        caseQuestion: {
-          prompt: 'A, sahte vekâletname ile B’nin taşınmazını kendi adına tescil ettirmiş ve ardından durumu bilmeyen iyiniyetli C’ye tapuda satarak devretmiştir. B, taşınmazı C’den geri alabilir mi?',
-          solution: 'Hayır. A adına yapılan tescil yolsuz olsa da, C tapu sicilindeki kayda iyiniyetle dayanarak ayni hak (mülkiyet) kazandığı için TMK m. 1023 uyarınca C’nin mülkiyeti korunur. B, zararını A’dan ve koşulları varsa TMK m. 1007 uyarınca Devletten tazminat olarak isteyebilir.'
-        }
-      },
-      {
-        id: 'ticaret',
-        code: 'HUK 302',
-        name: 'Ticaret Hukuku (Ticari İşletme & Şirketler)',
-        mainLaw: '6102 sayılı Türk Ticaret Kanunu (TTK)',
-        term: 'Yıllık / Güz & Bahar',
-        color: 'amber',
-        overview: 'Ticari işletme, tacir sıfatı, ticari iş ve dava kavramları ile kolektif, komandit, anonim ve limited şirketlerin kuruluş, organ ve sorumluluk yapısını kapsar.',
-        linkedArticles: ['ttk-18', 'tbk-470'],
-        units: [
-          {
-            id: 'tic-u1',
-            title: '1. Ticari İşletme, Ticari İş ve Ticari Dava',
-            summary: 'Esnaf işletmesi–ticari işletme sınırı, ticari iş karinesi (TTK m. 19), ticari işlerde müteselsil sorumluluk ve faiz, mutlak ve nispi ticari davalar.',
-            keyPoints: [
-              'Bir taraf için ticari iş niteliğinde olan sözleşme, kanunda aksine hüküm yoksa diğeri için de ticari iş sayılır (TTK m. 19/2).',
-              'Ticari borçlarda kural olarak müteselsil sorumluluk geçerlidir (TTK m. 7).'
-            ]
-          },
-          {
-            id: 'tic-u2',
-            title: '2. Tacir Sıfatı ve Tacir Olmanın Hükümleri',
-            summary: 'Gerçek ve tüzel kişi tacir, donatma iştiraki, iflasa tabi olma, basiretli iş adamı gibi davranma (TTK m. 18/2), ticari defterler ve fatura/teyit mektubuna 8 günde itiraz.',
-            keyPoints: [
-              'Tacirler arası temerrüt, fesih ve dönme bildirimleri noter, taahhütlü mektup, telgraf veya KEP ile yapılır (TTK m. 18/3).',
-              'Tacir, ücret ve cezai şartın fahiş olduğu gerekçesiyle indirilmesini isteyemez (TTK m. 22; ekonomik mahvı doğuran haller hariç).'
-            ]
-          },
-          {
-            id: 'tic-u3',
-            title: '3. Ticaret Sicili, Unvan, Haksız Rekabet ve Cari Hesap',
-            summary: 'Ticaret sicilinin olumlu ve olumsuz etkisi, haksız rekabet halleri ve davaları (TTK m. 54-56), tacir yardımcıları (ticari temsilci, ticari vekil, acente).',
-            keyPoints: [
-              'Ticari temsilci işletmenin amacına giren her türlü işlemi yapabilir; sınırlamalar yalnızca şube veya birlikte imza ile ticaret siciline tescil edilirse iyiniyetli 3. kişilere karşı ileri sürülebilir.'
-            ]
-          },
-          {
-            id: 'tic-u4',
-            title: '4. Şirketler Hukuku: Anonim ve Limited Şirketler',
-            summary: 'Sermaye şirketlerinin kuruluşu, tek ortaklı şirket, genel kurul ve yönetim kurulu yetkileri, genel kurul kararlarının butlanı/iptali, ortakların sınırlı sorumluluğu.',
-            keyPoints: [
-              'Anonim şirkette pay sahipleri yalnızca taahhüt ettikleri sermaye ile ve sadece şirkete karşı sorumludur (tek borç ilkesi).',
-              'Limited şirkette ortaklar, şirketten tahsil edilemeyen kamu borçlarından sermaye payları oranında sorumludur.'
-            ]
-          }
-        ],
-        examTraps: [
-          'Adi şirket tüzel kişiliğe sahip değildir ve TTK’da değil TBK m. 620 vd. maddelerinde düzenlenir.',
-          'Faturaya 8 gün içinde itiraz edilmemesi yalnızca faturanın olağan içeriğini (fiyat, miktar gibi) kabul anlamına gelir; sözleşmede olmayan olağanüstü şartları kabul sayılmaz.'
-        ],
-        caseQuestion: {
-          prompt: 'İki anonim şirket arasındaki makine alım sözleşmesinde alıcı şirket, sözleşmeden döndüğünü yalnızca normal e-posta ile bildirmiştir. Bu bildirim TTK m. 18/3 karşısında geçerli sonuç doğurur mu?',
-          solution: 'TTK m. 18/3 uyarınca tacirler arasında sözleşmeden dönmeye ilişkin ihbarların noter, taahhütlü mektup, telgraf veya güvenli elektronik imzalı KEP ile yapılması gerekir. Normal e-posta bu kanallardan biri olmadığından uyuşmazlıkta ispat/geçerlilik sorunu doğar.'
-        }
-      },
-      {
-        id: 'borclar-ozel',
-        code: 'HUK 303',
-        name: 'Borçlar Hukuku Özel Hükümler',
-        mainLaw: '6098 sayılı Türk Borçlar Kanunu (2. Kısım)',
-        term: 'Yıllık / Güz & Bahar',
-        color: 'sky',
-        overview: 'Satış, kira, eser, vekâlet ve kefalet gibi kanunda özel olarak düzenlenmiş tipik sözleşmelerin kurulması, tarafların borçları ve sona ermesini inceler.',
-        linkedArticles: ['tbk-347', 'tbk-470', 'tkhk-11'],
-        units: [
-          {
-            id: 'bo-u1',
-            title: '1. Satış Sözleşmesi (Taşınır ve Taşınmaz)',
-            summary: 'Yarar ve hasarın geçişi (TBK m. 208), satıcının zapttan ve ayıptan sorumluluğu, alıcının seçimlik hakları ve taşınmaz satışında resmi şekil.',
-            keyPoints: [
-              'Taşınır satışında yarar ve hasar zilyetliğin devriyle, taşınmaz satışında tescille alıcıya geçer.',
-              'Ayıplı ifada alıcının 4 seçimlik hakkı vardır: dönme, indirim, ücretsiz onarım, ayıpsız benzeriyle değişim.'
-            ]
-          },
-          {
-            id: 'bo-u2',
-            title: '2. Kira Sözleşmesi (Konut ve Çatılı İşyeri Kiraları)',
-            summary: 'Kira bedelinin belirlenmesi (TBK m. 344), depozito sınırı (en fazla 3 aylık kira), bildirimle sona erme (TBK m. 347) ve dava yoluyla tahliye sebepleri (ihtiyaç, yeniden inşa, iki haklı ihtar).',
-            keyPoints: [
-              'Kiracı süre bitiminden en az 15 gün önce yazılı bildirim yapmazsa sözleşme 1 yıl uzar.',
-              'Kiraya veren ancak 10 yıllık uzama süresi sonunda en az 3 ay önce yazılı bildirimle sebepsiz fesih yapabilir.'
-            ]
-          },
-          {
-            id: 'bo-u3',
-            title: '3. Eser (İstisna) Sözleşmesi',
-            summary: 'TBK m. 470 tanımı, yüklenicinin sadakat, özen, işi bizzat yapma ve eseri teslim borçları, eserde ayıp ve iş sahibinin hakları.',
-            keyPoints: [
-              'Eser sözleşmesinde yüklenici belirli bir sonucu meydana getirmeyi garanti eder.',
-              'Eser teslim edilip iş sahibince gözden geçirildikten sonra ayıplar gecikmeksizin bildirilmelidir.'
-            ]
-          },
-          {
-            id: 'bo-u4',
-            title: '4. Vekâlet ve Kefalet Sözleşmeleri',
-            summary: 'Vekilin özen ve hesap verme borcu, her zaman azil ve istifa hakkı; kefalette yazılı şekil, azami miktar, tarih el yazısı ve eşin rızası (TBK m. 583-584).',
-            keyPoints: [
-              'Kefalet sözleşmesinde kefilin sorumlu olacağı azami miktar, kefalet tarihi ve müteselsil kefil olma iradesi kefilin kendi el yazısıyla yazılmalıdır (geçerlilik şartı).'
-            ]
-          }
-        ],
-        examTraps: [
-          'Kefalet sözleşmesinde şekil şartları ve eşin rızası (istisnalar dışında) geçerlilik şartıdır; eksiklik sözleşmeyi kesin hükümsüz kılar.',
-          'Eser sözleşmesinde sonuç garantisi varken vekâlet sözleşmesinde yalnızca özenli iş görme borcu vardır.'
-        ],
-        caseQuestion: {
-          prompt: 'Bir kimse, eşinin yazılı rızasını almadan ve kefalet tarihini bilgisayar çıktısı olarak bırakarak arkadaşının banka kredisine kefil olmuştur. Kefalet sözleşmesi geçerli midir?',
-          solution: 'Hayır, kesin hükümsüzdür. TBK m. 583 uyarınca kefalet tarihi ve azami miktarın kefilin kendi el yazısıyla yazılması, ayrıca TBK m. 584 uyarınca (istisnalar dışında) eşin yazılı rızasının sözleşmenin kurulmasından önce veya en geç kurulması anında alınması geçerlilik şartıdır.'
-        }
-      },
-      {
-        id: 'ceza-ozel',
-        code: 'HUK 304',
-        name: 'Ceza Hukuku Özel Hükümler',
-        mainLaw: '5237 sayılı Türk Ceza Kanunu (2. Kitap)',
-        term: 'Yıllık / Güz & Bahar',
-        color: 'rose',
-        overview: 'Hayata, vücut dokunulmazlığına, hürriyete, malvarlığına ve kamu güvenine karşı işlenen tek tek suç tiplerinin maddi/manevi unsurlarını ve nitelikli hallerini inceler.',
-        linkedArticles: ['tck-141', 'tck-25'],
-        units: [
-          {
-            id: 'co-u1',
-            title: '1. Hayata ve Vücut Dokunulmazlığına Karşı Suçlar',
-            summary: 'Kasten öldürme (TCK m. 81-82), kasten öldürmenin ihmali davranışla işlenmesi, taksirle öldürme, kasten yaralama (m. 86) ve neticesi sebebiyle ağırlaşmış yaralama (m. 87).',
-            keyPoints: [
-              'Kasten yaralama sonucunda ölüm meydana gelmişse (TCK m. 87/4) failin ölüm neticesi bakımından en azından taksiri bulunmalıdır.'
-            ]
-          },
-          {
-            id: 'co-u2',
-            title: '2. Hürriyete ve Şerefe Karşı Suçlar',
-            summary: 'Tehdit (TCK m. 106), şantaj, cebir, kişiyi hürriyetinden yoksun kılma (m. 109), konut dokunulmazlığının ihlali (m. 116) ve hakaret (m. 125).',
-            keyPoints: [
-              'Konut dokunulmazlığının ihlalinde birden fazla kişinin ortak kullandığı konutta birinin rızası, rıza makul bir amaca yönelikse hukuka uygunluk oluşturabilir.'
-            ]
-          },
-          {
-            id: 'co-u3',
-            title: '3. Malvarlığına Karşı Suçlar: Hırsızlık, Yağma, Dolandırıcılık',
-            summary: 'Basit ve nitelikli hırsızlık (TCK m. 141-142), yağma (m. 148), güveni kötüye kullanma (m. 155), dolandırıcılık (m. 157-158) ve etkin pişmanlık (m. 168).',
-            keyPoints: [
-              'Hırsızlıkta rıza dışı alma, güveni kötüye kullanmada zilyetliğin rızayla devri sonrası amacı dışında tasarruf, dolandırıcılıkta ise hileyle aldatarak rızanın sakatlanması vardır.',
-              'Malın alınması sırasında veya hemen ardından cebir/tehdit kullanılırsa suç yağmaya dönüşür.'
-            ]
-          },
-          {
-            id: 'co-u4',
-            title: '4. Kamu Güvenine ve İdaresine Karşı Suçlar',
-            summary: 'Resmi ve özel belgede sahtecilik (TCK m. 204, m. 207), zimmet, irtikâp, rüşvet ve görevi kötüye kullanma (m. 257).',
-            keyPoints: [
-              'Belgede sahtecilik suçunun oluşması için sahte belgenin "aldatma kabiliyetine" (iğfal kabiliyeti) sahip olması zorunludur.'
-            ]
-          }
-        ],
-        examTraps: [
-          'Hırsızlık (m. 141) ile dolandırıcılık (m. 157) ayrımında belirleyici ölçüt, malın mağdurun hileyle sakatlanmış rızasıyla teslim edilip edilmediğidir.',
-          'TCK m. 168 etkin pişmanlık indirimi hırsızlık, dolandırıcılık ve güveni kötüye kullanmada uygulanabilir; ancak yağmada uygulanıp uygulanmaması ayrı koşullara tabidir (TCK m. 168/3).'
-        ],
-        caseQuestion: {
-          prompt: 'Bir telefon satıcısı, müşterinin incelemesi için eline verdiği telefonu parasını ödemeden alıp koşarak kaçan kişinin eylemini hangi suç tipi oluşturur?',
-          solution: 'TCK m. 141 kapsamında basit hırsızlık suçu oluşur (Yargıtay 2. CD, E. 2021/16732, K. 2022/6361). Satıcı telefonun zilyetliğini devretmemiş, yalnızca gözetimi altında incelemeye vermiştir; failin malı alıp kaçması rıza dışı alma niteliğindedir.'
-        }
-      },
-      {
-        id: 'medeni-usul',
-        code: 'HUK 305',
-        name: 'Medeni Usul Hukuku',
-        mainLaw: '6100 sayılı Hukuk Muhakemeleri Kanunu (HMK)',
-        term: 'Yıllık / Güz & Bahar',
-        color: 'indigo',
-        overview: 'Özel hukuk uyuşmazlıklarının mahkemelerde nasıl görüleceğini; görev, yetki, dava şartları, yargılama ilkeleri, ispat, hüküm ve kanun yollarını düzenler.',
-        linkedArticles: ['hmk-29', 'tmk-2'],
-        units: [
-          {
-            id: 'mu-u1',
-            title: '1. Görev, Yetki ve Dava Şartları',
-            summary: 'Asliye Hukuk ve Sulh Hukuk mahkemelerinin görevi, genel ve kesin yetki kuralları, ilk itirazlar (yetki itirazı, tahkim itirazı) ve dava şartları (HMK m. 114).',
-            keyPoints: [
-              'Görev ve kesin yetki dava şartıdır; mahkemece her aşamada resen gözetilir.',
-              'Kesin olmayan yetki itirazı yalnızca cevap dilekçesinde "ilk itiraz" olarak ileri sürülebilir.'
-            ]
-          },
-          {
-            id: 'mu-u2',
-            title: '2. Yargılamaya Hâkim İlkeler',
-            summary: 'Tasarruf ilkesi (HMK m. 24), taraflarca getirilme ilkesi (m. 25), taleple bağlılık (m. 26), hukuki dinlenilme hakkı (m. 27), dürüst davranma (m. 29) ve usul ekonomisi (m. 30).',
-            keyPoints: [
-              'Hâkim talepten fazlasına veya başka bir şeye karar veremez; ancak daha azına karar verebilir (HMK m. 26).',
-              'Taraflar maddi vakıaları ileri sürer, Türk hukukunu ise hâkim resen uygular (HMK m. 33).'
-            ]
-          },
-          {
-            id: 'mu-u3',
-            title: '3. Dava Aşamaları, Islah ve İspat/Deliller',
-            summary: 'Dilekçeler aşaması, ön inceleme, tahkikat, sözlü yargılama ve hüküm; iddia ve savunmanın genişletilmesi yasağı, ıslah, senetle ispat zorunluluğu ve yemin.',
-            keyPoints: [
-              'Dilekçeler aşamasından sonra iddia ve savunma kural olarak ancak karşı tarafın açık muvafakati veya "ıslah" yoluyla değiştirilebilir (her taraf bir kez ıslah yapabilir).'
-            ]
-          },
-          {
-            id: 'mu-u4',
-            title: '4. Geçici Hukuki Korumalar ve Kanun Yolları',
-            summary: 'İhtiyati tedbir, delil tespiti, istinaf (Bölge Adliye Mahkemesi — 2 hafta) ve temyiz (Yargıtay — 2 hafta) kanun yolları ile kesin hüküm.',
-            keyPoints: [
-              'İhtiyati tedbir kararı verildikten sonra 2 hafta içinde esas hakkında dava açılmazsa tedbir kendiliğinden kalkar (HMK m. 397).'
-            ]
-          }
-        ],
-        examTraps: [
-          'Dava şartı eksikliği (ör. zorunlu arabuluculuğa başvurmamak) davanın esastan değil "usülden reddine" yol açar.',
-          'Görev kuralları kamu düzenindendir, yetki sözleşmesiyle değiştirilemez; yetki sözleşmesini ise yalnızca tacirler ve kamu tüzel kişileri yapabilir (HMK m. 17).'
-        ],
-        caseQuestion: {
-          prompt: 'Bir alacak davasında davalı, kesin olmayan yetki itirazını cevap dilekçesinde ileri sürmemiş, ön inceleme duruşmasında gündeme getirmiştir. Mahkeme bu itirazı kabul edebilir mi?',
-          solution: 'Hayır. Kesin olmayan yetki itirazı bir "ilk itiraz"dır (HMK m. 116) ve yalnızca cevap dilekçesinde ileri sürülebilir; süresinde yapılmadığı için artık mahkeme yetkili hâle gelir.'
-        }
-      },
-      {
-        id: 'iyuk',
-        code: 'HUK 306',
-        name: 'İdari Yargılama Usulü Hukuku (İYUK)',
-        mainLaw: '2577 sayılı İdari Yargılama Usulü Kanunu',
-        term: 'Tek Dönem / Yıllık',
-        color: 'teal',
-        overview: 'Bireylerin idarenin işlem, eylem ve idari sözleşmelerine karşı İdare ve Vergi Mahkemeleri ile Danıştay önünde hak arama usulünü inceler.',
-        linkedArticles: ['iyuk-2', 'hmk-29'],
-        units: [
-          {
-            id: 'iyuk-u1',
-            title: '1. İdari Yargı Teşkilatı ve Dava Türleri',
-            summary: 'İdare Mahkemeleri, Vergi Mahkemeleri, Bölge İdare Mahkemeleri ve Danıştay; İYUK m. 2 uyarınca iptal, tam yargı ve idari sözleşme davaları.',
-            keyPoints: [
-              'İptal davasında idari işlemin 5 unsuru (yetki, şekil, sebep, konu, maksat) denetlenir.',
-              'İdari yargı yerindelik denetimi yapamaz; yalnızca hukuka uygunluk denetimi yapar.'
-            ]
-          },
-          {
-            id: 'iyuk-u2',
-            title: '2. Dava Açma Süreleri ve İdari Başvuru Yolları',
-            summary: 'Genel süreler (İdare Mahkemesi 60 gün, Vergi Mahkemesi 30 gün — İYUK m. 7), üst makama başvuru (m. 11) ve idari eylemlerde ön karar başvurusu (m. 13).',
-            keyPoints: [
-              'İYUK m. 11 uyarınca üst makama yapılan başvuru işlemeye başlamış olan dava açma süresini durdurur.',
-              'İdari eylemden doğan zararlarda doğrudan dava açılamaz; önce idareye başvurup (1 yıl / 5 yıl) ret veya zımni ret beklenir.'
-            ]
-          },
-          {
-            id: 'iyuk-u3',
-            title: '3. İlk İnceleme, Yürütmenin Durdurulması ve Kanun Yolları',
-            summary: 'İYUK m. 14 ilk inceleme sırası, yürütmenin durdurulması şartları (İYUK m. 27), istinaf (30 gün) ve Danıştay’da temyiz (30 gün).',
-            keyPoints: [
-              'Yürütmenin durdurulması için iki şart birlikte aranır: (1) İdari işlemin açıkça hukuka aykırı olması ve (2) uygulanması halinde telafisi güç veya imkânsız zararların doğması.'
-            ]
-          }
-        ],
-        examTraps: [
-          'İptal davası yalnızca idari işlemlere karşı açılır; idari eylemlere karşı iptal davası değil tam yargı davası açılır.',
-          'İdari yargıda yazılı yargılama usulü ve resen araştırma ilkesi geçerlidir (Medeni Usuldeki taraflarca getirilme ilkesinin aksine).'
-        ],
-        caseQuestion: {
-          prompt: 'Bir kamu görevlisine 1 Mart tarihinde tebliğ edilen disiplin cezasına karşı 20 Mart tarihinde üst makama (İYUK m. 11) itiraz edilmiş, idare 30 gün içinde cevap vermemiştir. Dava açma süresi nasıl işler?',
-          solution: '1 Mart’tan itibaren 60 günlük süre işlemeye başlamış, 20 Mart’ta yapılan başvuruyla (19 gün geçtikten sonra) süre durmuştur. İdarenin 30 günlük bekleme süresi sonunda zımni ret oluştuğundan, kalan 41 günlük süre bu tarihten itibaren kaldığı yerden işlemeye devam eder.'
-        }
-      }
-    ];
+    let isChaos = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let droneOsc = null;
+    let droneGain = null;
+    let popupInterval = null;
+    let timerInterval = null;
+    let baitTimeout = null;
+    let popupCounter = 0;
+    let countdownSec = 666;
+    const MAX_POPUPS = 11;
 
-    const MODE_CONFIG = {
-      vatandas: { label: 'Vatandaş', brandBg: 'bg-emerald-600', btnActive: 'bg-white text-emerald-700 shadow-sm' },
-      ogrenci: { label: 'Öğrenci', brandBg: 'bg-indigo-600', btnActive: 'bg-white text-indigo-700 shadow-sm' },
-      avukat: { label: 'Avukat', brandBg: 'bg-stone-900', btnActive: 'bg-stone-900 text-amber-300 shadow-sm' }
-    };
-
-    const CATEGORIES = ['Tümü', 'Eşya Hukuku', 'Ticaret Hukuku', 'Borçlar Hukuku', 'Ceza Hukuku', 'Medeni Usul', 'İdare Yargılaması', 'İş Hukuku', 'Tüketici Hukuku', 'Medeni Hukuk'];
-
-    const state = {
-      activeView: 'mevzuat', // 'mevzuat' | 'dersler'
-      mode: 'vatandas',
-      searchQuery: '',
-      selectedCategory: 'Tümü',
-      onlyBookmarks: false,
-      selectedArticleId: 'tmk-683',
-      articleTab: 'metin', // 'metin' | 'aciklama' | 'ekstra'
-      selectedCourseId: 'esya',
-      expandedUnits: { 'esya-u1': true },
-      completedUnits: new Set(),
-      revealedCourseQuiz: {},
-      bookmarks: new Set(),
-      lawyerNotes: {},
-      revealedQuiz: {}
-    };
-
-    try {
-      const savedBookmarks = JSON.parse(localStorage.getItem('mevzuatplus_bookmarks') || '[]');
-      if (Array.isArray(savedBookmarks)) savedBookmarks.forEach(id => state.bookmarks.add(id));
-      const savedNotes = JSON.parse(localStorage.getItem('mevzuatplus_notes') || '{}');
-      if (savedNotes && typeof savedNotes === 'object') state.lawyerNotes = savedNotes;
-      const savedUnits = JSON.parse(localStorage.getItem('mevzuatplus_units') || '[]');
-      if (Array.isArray(savedUnits)) savedUnits.forEach(id => state.completedUnits.add(id));
-    } catch (e) {}
-
-    function persistStorage() {
+    // Web Audio API ile korku / kaos ses efektleri (harici ses dosyası olmadan)
+    function initAudio() {
       try {
-        localStorage.setItem('mevzuatplus_bookmarks', JSON.stringify(Array.from(state.bookmarks)));
-        localStorage.setItem('mevzuatplus_notes', JSON.stringify(state.lawyerNotes));
-        localStorage.setItem('mevzuatplus_units', JSON.stringify(Array.from(state.completedUnits)));
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
       } catch (e) {}
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function highlightText(text, query) {
-      const safe = escapeHtml(text);
-      const trimmed = query.trim();
-      if (!trimmed) return safe;
-      const escapedQuery = trimmed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return safe.replace(new RegExp(`(${escapedQuery})`, 'gi'), '<mark class="search-hit">$1</mark>');
-    }
-
-    function normalizeTr(str) {
-      return String(str || '').toLocaleLowerCase('tr-TR');
-    }
-
-    function getFilteredArticles() {
-      const q = normalizeTr(state.searchQuery.trim());
-      return ARTICLES.filter(art => {
-        if (state.onlyBookmarks && !state.bookmarks.has(art.id)) return false;
-        if (state.selectedCategory !== 'Tümü' && art.category !== state.selectedCategory) return false;
-        if (!q) return true;
-        const haystack = normalizeTr([
-          art.lawCode, art.lawNumber, art.lawName, art.category,
-          art.articleNo, art.title, art.keywords.join(' '),
-          art.officialText.join(' '), art.citizen.summary
-        ].join(' '));
-        return haystack.includes(q);
-      });
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 2200);
-    }
-
-    function copyTextToClipboard(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Madde metni kopyalandı')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+    function startHorrorDrone() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx || droneOsc) return;
       try {
-        document.execCommand('copy');
-        showToast('Madde metni kopyalandı');
-      } catch (e) {
-        showToast('Kopyalama yapılamadı');
+        droneOsc = audioCtx.createOscillator();
+        const lfo = audioCtx.createOscillator();
+        const lfoGain = audioCtx.createGain();
+        droneGain = audioCtx.createGain();
+
+        droneOsc.type = 'sawtooth';
+        droneOsc.frequency.value = 52;
+
+        lfo.type = 'sine';
+        lfo.frequency.value = 2.5;
+        lfoGain.gain.value = 8;
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(droneOsc.frequency);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 180;
+
+        droneGain.gain.value = 0.08;
+        droneOsc.connect(filter);
+        filter.connect(droneGain);
+        droneGain.connect(audioCtx.destination);
+
+        droneOsc.start();
+        lfo.start();
+      } catch (e) {}
+    }
+
+    function stopHorrorDrone() {
+      try {
+        if (droneOsc) {
+          droneOsc.stop();
+          droneOsc.disconnect();
+          droneOsc = null;
+        }
+      } catch (e) {}
+    }
+
+    function playGlitchBeep(freq = 160, duration = 0.14) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.4), audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // Kül & Kıvılcım Canvas Animasyonu
+    const canvas = document.getElementById('ember-canvas');
+    const ctx = canvas.getContext('2d');
+    let embers = [];
+    let animFrameId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initEmbers() {
+      embers = [];
+      for (let i = 0; i < 65; i++) {
+        embers.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 2.8 + 0.8,
+          vy: -(Math.random() * 1.4 + 0.4),
+          vx: (Math.random() - 0.5) * 0.8,
+          alpha: Math.random() * 0.7 + 0.3
+        });
       }
-      document.body.removeChild(ta);
     }
 
-    function renderHeader() {
-      const cfg = MODE_CONFIG[state.mode];
-      document.getElementById('brand-icon-wrap').className = `w-8 h-8 rounded-lg text-white flex items-center justify-center transition-colors ${cfg.brandBg}`;
-
-      document.querySelectorAll('.view-tab').forEach(tab => {
-        const active = tab.dataset.view === state.activeView;
-        tab.className = `view-tab px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
-          active ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-500 hover:text-stone-900'
-        }`;
-      });
-
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        const active = btn.dataset.mode === state.mode;
-        btn.className = `mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-          active ? cfg.btnActive : 'text-stone-500 hover:text-stone-900'
-        }`;
-      });
-
-      document.getElementById('view-mevzuat').classList.toggle('hidden', state.activeView !== 'mevzuat');
-      document.getElementById('view-dersler').classList.toggle('hidden', state.activeView !== 'dersler');
-
-      const bookmarkBtn = document.getElementById('toggle-bookmarks-btn');
-      document.getElementById('bookmark-count-badge').textContent = String(state.bookmarks.size);
-      if (state.onlyBookmarks) {
-        bookmarkBtn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-800');
-        bookmarkBtn.classList.remove('border-stone-200', 'bg-white', 'text-stone-700');
-      } else {
-        bookmarkBtn.classList.remove('border-amber-400', 'bg-amber-50', 'text-amber-800');
-        bookmarkBtn.classList.add('border-stone-200', 'bg-white', 'text-stone-700');
-      }
-    }
-
-    function renderCategorySelect() {
-      const sel = document.getElementById('category-select');
-      sel.innerHTML = CATEGORIES.map(cat =>
-        `<option value="${escapeHtml(cat)}" ${state.selectedCategory === cat ? 'selected' : ''}>${escapeHtml(cat === 'Tümü' ? 'Tüm Alanlar' : cat)}</option>`
-      ).join('');
-    }
-
-    function renderArticleList(filtered) {
-      const listEl = document.getElementById('article-list');
-      document.getElementById('result-count').textContent = `${filtered.length} madde`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="p-8 text-center space-y-2.5">
-            <p class="text-sm font-medium text-stone-700">Eşleşen madde bulunamadı</p>
-            <button type="button" id="reset-filters-btn" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
-              Filtreleri Temizle
-            </button>
-          </div>
-        `;
+    function drawEmbers() {
+      if (!isChaos) {
+        animFrameId = null;
         return;
       }
-
-      listEl.innerHTML = filtered.map(art => {
-        const isSelected = art.id === state.selectedArticleId;
-        const isBookmarked = state.bookmarks.has(art.id);
-        return `
-          <button type="button" data-article-id="${art.id}" class="article-item w-full text-left px-4 py-3.5 transition-colors hover:bg-stone-50 ${
-            isSelected ? 'bg-stone-100/90 border-l-2 border-l-stone-900' : 'border-l-2 border-l-transparent'
-          }">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-stone-500">${escapeHtml(art.lawCode)} ${escapeHtml(art.articleNo.replace('Madde ', 'm. '))} · ${escapeHtml(art.category)}</span>
-              ${isBookmarked ? '<i data-lucide="bookmark" class="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0"></i>' : ''}
-            </div>
-            <h3 class="text-sm font-semibold text-stone-900 mt-0.5 leading-snug">${highlightText(art.title, state.searchQuery)}</h3>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderArticleDetail(filtered) {
-      const detailEl = document.getElementById('article-detail');
-      let art = filtered.find(a => a.id === state.selectedArticleId);
-      if (!art && filtered.length > 0) {
-        art = filtered[0];
-        state.selectedArticleId = art.id;
-      }
-
-      if (!art) {
-        detailEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-stone-200/80 p-10 text-center">
-            <p class="text-sm text-stone-500">Görüntülenecek madde bulunamadı.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const isBookmarked = state.bookmarks.has(art.id);
-      const relatedArticles = art.related.map(id => ARTICLES.find(a => a.id === id)).filter(Boolean);
-
-      const secondTabLabel = state.mode === 'vatandas' ? 'Sade Anlatım' : state.mode === 'ogrenci' ? 'Ders & Unsurlar' : 'Emsal Kararlar';
-      const thirdTabLabel = state.mode === 'vatandas' ? 'Dikkat Edilecekler' : state.mode === 'ogrenci' ? 'Pratik Soru' : 'Usul & Büro Notu';
-
-      let tabBodyHtml = '';
-
-      if (state.articleTab === 'metin') {
-        tabBodyHtml = `
-          <div class="statute-serif text-sm sm:text-[15px] text-stone-800 space-y-3 leading-relaxed">
-            ${art.officialText.map(p => `<p>${highlightText(p, state.searchQuery)}</p>`).join('')}
-          </div>
-        `;
-      } else if (state.articleTab === 'aciklama') {
-        if (state.mode === 'vatandas') {
-          tabBodyHtml = `
-            <div class="space-y-4">
-              <div class="space-y-1.5">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Sade Türkçe Özet</h3>
-                <p class="text-sm text-stone-700 leading-relaxed">${escapeHtml(art.citizen.summary)}</p>
-              </div>
-              <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1">
-                <h4 class="text-xs font-semibold text-stone-900">Günlük Hayattan Örnek</h4>
-                <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(art.citizen.example)}</p>
-              </div>
-              <p class="text-xs text-stone-400">Bu özet genel bilgilendirme amaçlıdır; somut uyuşmazlıklar için avukata danışmanız önerilir.</p>
-            </div>
-          `;
-        } else if (state.mode === 'ogrenci') {
-          tabBodyHtml = `
-            <div class="space-y-5">
-              <div class="space-y-1">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Maddenin Amacı</h3>
-                <p class="text-sm text-stone-700 leading-relaxed">${escapeHtml(art.student.rationale)}</p>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${art.student.elements.map(el => `
-                  <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/70">
-                    <div class="text-xs font-semibold text-indigo-700">${escapeHtml(el.label)}</div>
-                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">${escapeHtml(el.detail)}</p>
-                  </div>
-                `).join('')}
-              </div>
-              <div class="space-y-2">
-                <h4 class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Kavram Sözlüğü</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  ${art.student.glossary.map(g => `
-                    <div class="p-3 rounded-xl border border-stone-200/70">
-                      <span class="text-xs font-semibold text-stone-900">${escapeHtml(g.term)}:</span>
-                      <span class="text-xs text-stone-600"> ${escapeHtml(g.desc)}</span>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-          `;
-        } else {
-          tabBodyHtml = `
-            <div class="space-y-3">
-              ${art.lawyer.precedents.map(p => `
-                <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80 space-y-1.5">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-semibold text-stone-900">${escapeHtml(p.court)}</span>
-                    <span class="text-[11px] font-mono text-stone-500">${escapeHtml(p.ref)}</span>
-                  </div>
-                  <p class="text-sm text-stone-700 leading-relaxed">${escapeHtml(p.summary)}</p>
-                </div>
-              `).join('')}
-            </div>
-          `;
-        }
-      } else {
-        // 3. Sekme
-        if (state.mode === 'vatandas') {
-          tabBodyHtml = `
-            <div class="space-y-4">
-              <ul class="space-y-2.5">
-                ${art.citizen.checklist.map(item => `
-                  <li class="flex items-start gap-2.5 text-sm text-stone-700">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
-                    <span>${escapeHtml(item)}</span>
-                  </li>
-                `).join('')}
-              </ul>
-              <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-center justify-between gap-3">
-                <p class="text-xs text-stone-600">Emsal Yargıtay kararları ve dosya notları Avukat modunda açıktır.</p>
-                <button type="button" data-open-pricing="true" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
-                  Paketleri Gör
-                </button>
-              </div>
-            </div>
-          `;
-        } else if (state.mode === 'ogrenci') {
-          const isQuizOpen = Boolean(state.revealedQuiz[art.id]);
-          tabBodyHtml = `
-            <div class="space-y-3.5">
-              <p class="text-sm text-stone-800 leading-relaxed font-medium">${escapeHtml(art.student.quiz.question)}</p>
-              <button type="button" id="toggle-quiz-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
-                <span>${isQuizOpen ? 'Cevabı Gizle' : 'Cevabı Göster'}</span>
-              </button>
-              ${isQuizOpen ? `
-                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-emerald-950 leading-relaxed">
-                  <span class="font-semibold">Çözüm:</span> ${escapeHtml(art.student.quiz.answer)}
-                </div>
-              ` : ''}
-            </div>
-          `;
-        } else {
-          const savedNote = state.lawyerNotes[art.id] || '';
-          tabBodyHtml = `
-            <div class="space-y-5">
-              <ul class="space-y-2">
-                ${art.lawyer.proceduralNotes.map(n => `
-                  <li class="flex items-start gap-2.5 text-sm text-stone-700">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 shrink-0"></span>
-                    <span>${escapeHtml(n)}</span>
-                  </li>
-                `).join('')}
-              </ul>
-              <div class="space-y-2 pt-3 border-t border-stone-100">
-                <label for="lawyer-note-input" class="block text-xs font-semibold text-stone-600">Kişisel Büro / Dosya Notu</label>
-                <textarea id="lawyer-note-input" rows="3" placeholder="Bu maddeyle ilgili dosya notunu buraya yaz..." class="w-full p-3 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-400">${escapeHtml(savedNote)}</textarea>
-                <div class="flex justify-end gap-2">
-                  ${savedNote ? '<button type="button" id="clear-note-btn" class="px-3 py-1.5 rounded-lg text-xs text-stone-500 hover:text-rose-600">Sil</button>' : ''}
-                  <button type="button" id="save-note-btn" class="px-3.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold">Kaydet</button>
-                </div>
-              </div>
-            </div>
-          `;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const e of embers) {
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(239, 68, 68, ${e.alpha})`;
+        ctx.fill();
+        e.y += e.vy;
+        e.x += e.vx + Math.sin(e.y * 0.02) * 0.4;
+        if (e.y < -10) {
+          e.y = canvas.height + 10;
+          e.x = Math.random() * canvas.width;
         }
       }
-
-      detailEl.innerHTML = `
-        <div class="bg-white rounded-2xl border border-stone-200/80 overflow-hidden">
-          <!-- Başlık -->
-          <div class="p-5 sm:p-6 border-b border-stone-100 flex flex-wrap items-start justify-between gap-3">
-            <div class="space-y-1">
-              <span class="text-xs font-medium text-stone-500">${escapeHtml(art.lawNumber)} sayılı ${escapeHtml(art.lawName)} · ${escapeHtml(art.category)}</span>
-              <h1 class="text-xl font-bold text-stone-900 tracking-tight">${escapeHtml(art.articleNo)} — ${highlightText(art.title, state.searchQuery)}</h1>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="bookmark-article-btn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
-                isBookmarked ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-stone-200 hover:bg-stone-50 text-stone-600'
-              }">
-                <i data-lucide="bookmark" class="w-3.5 h-3.5 ${isBookmarked ? 'fill-amber-500 text-amber-500' : ''}"></i>
-                <span>${isBookmarked ? 'Kayıtlı' : 'Kaydet'}</span>
-              </button>
-              <button type="button" id="copy-article-btn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-xs font-medium text-stone-600 transition-colors">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Kopyala</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Odaklı İç Sekmeler -->
-          <div class="px-5 sm:px-6 pt-3 border-b border-stone-100 flex items-center gap-5 text-xs sm:text-sm">
-            <button type="button" data-article-tab="metin" class="article-tab-btn pb-3 border-b-2 font-medium transition-colors ${
-              state.articleTab === 'metin' ? 'border-stone-900 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-800'
-            }">Resmî Metin</button>
-            <button type="button" data-article-tab="aciklama" class="article-tab-btn pb-3 border-b-2 font-medium transition-colors ${
-              state.articleTab === 'aciklama' ? 'border-stone-900 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-800'
-            }">${secondTabLabel}</button>
-            <button type="button" data-article-tab="ekstra" class="article-tab-btn pb-3 border-b-2 font-medium transition-colors ${
-              state.articleTab === 'ekstra' ? 'border-stone-900 text-stone-900' : 'border-transparent text-stone-500 hover:text-stone-800'
-            }">${thirdTabLabel}</button>
-          </div>
-
-          <!-- Sekme İçeriği -->
-          <div class="p-5 sm:p-6">
-            ${tabBodyHtml}
-          </div>
-        </div>
-
-        ${relatedArticles.length > 0 ? `
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="text-stone-400 font-medium">İlişkili:</span>
-            ${relatedArticles.map(rel => `
-              <button type="button" data-jump-article="${rel.id}" class="jump-article-btn px-2.5 py-1 rounded-lg bg-white border border-stone-200 hover:border-stone-400 text-stone-700 transition-colors">
-                ${escapeHtml(rel.lawCode)} ${escapeHtml(rel.articleNo.replace('Madde ', 'm. '))} · ${escapeHtml(rel.title)}
-              </button>
-            `).join('')}
-          </div>
-        ` : ''}
-      `;
+      animFrameId = requestAnimationFrame(drawEmbers);
     }
 
-    // 3. SINIF DERSLERİ RENDER
-    function renderCourses() {
-      const totalUnits = COURSES_3RD_YEAR.reduce((acc, c) => acc + c.units.length, 0);
-      const doneUnits = COURSES_3RD_YEAR.reduce((acc, c) => acc + c.units.filter(u => state.completedUnits.has(u.id)).length, 0);
-      const pct = totalUnits > 0 ? Math.round((doneUnits / totalUnits) * 100) : 0;
+    // Kaotik Pop-up Üretici
+    function spawnPopup() {
+      if (!isChaos) return;
+      const layer = document.getElementById('popup-layer');
+      if (layer.children.length >= MAX_POPUPS) {
+        layer.removeChild(layer.firstChild);
+      }
 
-      document.getElementById('overall-progress-text').textContent = `${doneUnits} / ${totalUnits} ünite (%${pct})`;
-      document.getElementById('overall-progress-bar').style.width = `${pct}%`;
+      const data = POPUP_MESSAGES[Math.floor(Math.random() * POPUP_MESSAGES.length)];
+      popupCounter += 1;
+      const el = document.createElement('div');
+      const maxX = Math.max(20, window.innerWidth - 300);
+      const maxY = Math.max(60, window.innerHeight - 170);
+      const left = Math.floor(Math.random() * maxX);
+      const top = Math.floor(Math.random() * maxY) + 30;
+      const rot = ((Math.random() - 0.5) * 10).toFixed(1);
 
-      const gridEl = document.getElementById('course-grid');
-      gridEl.innerHTML = COURSES_3RD_YEAR.map(course => {
-        const selected = course.id === state.selectedCourseId;
-        const cDone = course.units.filter(u => state.completedUnits.has(u.id)).length;
-        return `
-          <button type="button" data-course-id="${course.id}" class="course-card text-left p-4 rounded-2xl border transition-all ${
-            selected
-              ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-              : 'bg-white text-stone-800 border-stone-200/80 hover:border-stone-400'
-          }">
-            <div class="flex items-center justify-between text-[11px] ${selected ? 'text-stone-300' : 'text-stone-400'}">
-              <span class="font-semibold">${escapeHtml(course.code)}</span>
-              <span>${cDone}/${course.units.length} ünite</span>
-            </div>
-            <h2 class="text-sm font-bold mt-1 leading-snug">${escapeHtml(course.name)}</h2>
-            <p class="text-xs mt-1 truncate ${selected ? 'text-stone-300' : 'text-stone-500'}">${escapeHtml(course.mainLaw)}</p>
-          </button>
-        `;
-      }).join('');
+      el.className = `chaos-popup pointer-events-auto absolute w-64 sm:w-72 rounded-xl border-2 p-3.5 shadow-[0_10px_35px_rgba(0,0,0,0.85)] ${data.accent}`;
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+      el.style.setProperty('--rot', `${rot}deg`);
+      el.style.zIndex = String(40 + (popupCounter % 20));
 
-      const course = COURSES_3RD_YEAR.find(c => c.id === state.selectedCourseId) || COURSES_3RD_YEAR[0];
-      const linkedArts = course.linkedArticles.map(id => ARTICLES.find(a => a.id === id)).filter(Boolean);
-      const isCaseOpen = Boolean(state.revealedCourseQuiz[course.id]);
-
-      const detailEl = document.getElementById('course-detail');
-      detailEl.innerHTML = `
-        <!-- Ders Başlığı -->
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-stone-100">
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="font-semibold px-2 py-0.5 rounded-md bg-stone-100 text-stone-700">${escapeHtml(course.code)}</span>
-              <span class="text-stone-500">${escapeHtml(course.mainLaw)}</span>
-              <span class="text-stone-400">· ${escapeHtml(course.term)}</span>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">${escapeHtml(course.name)}</h2>
-            <p class="text-sm text-stone-600 leading-relaxed max-w-3xl">${escapeHtml(course.overview)}</p>
-          </div>
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-red-800/70">
+          <span class="text-[11px] font-mono font-bold tracking-wide truncate">${data.title}</span>
+          <button type="button" class="close-popup-btn px-1.5 py-0.5 rounded bg-red-700 hover:bg-red-500 text-white text-[10px] font-bold">X</button>
         </div>
-
-        <!-- Ünite Ünite Konu Anlatımı ve Takip -->
-        <div class="space-y-3">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Üniteler ve Detaylı Ders Notları</h3>
-          <div class="space-y-2.5">
-            ${course.units.map(unit => {
-              const isOpen = Boolean(state.expandedUnits[unit.id]);
-              const isDone = state.completedUnits.has(unit.id);
-              return `
-                <div class="rounded-xl border border-stone-200/90 overflow-hidden bg-stone-50/40">
-                  <div class="flex items-center justify-between gap-3 px-4 py-3 bg-white">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <button type="button" data-toggle-done="${unit.id}" aria-label="Üniteyi tamamlandı işaretle" class="unit-done-btn w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                        isDone ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-stone-300 bg-white hover:border-indigo-400'
-                      }">
-                        ${isDone ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-                      </button>
-                      <button type="button" data-toggle-unit="${unit.id}" class="unit-toggle-btn text-left text-sm font-semibold text-stone-900 hover:text-indigo-700 truncate ${isDone ? 'line-through text-stone-400' : ''}">
-                        ${escapeHtml(unit.title)}
-                      </button>
-                    </div>
-                    <button type="button" data-toggle-unit="${unit.id}" class="unit-toggle-btn p-1 text-stone-400 hover:text-stone-700 shrink-0" aria-label="Ünite detayını aç veya kapat">
-                      <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
-                    </button>
-                  </div>
-                  ${isOpen ? `
-                    <div class="px-4 pb-4 pt-2 border-t border-stone-100 space-y-3 bg-stone-50/50">
-                      <p class="text-sm text-stone-700 leading-relaxed">${escapeHtml(unit.summary)}</p>
-                      <ul class="space-y-1.5">
-                        ${unit.keyPoints.map(kp => `
-                          <li class="flex items-start gap-2 text-xs sm:text-sm text-stone-600">
-                            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2 shrink-0"></span>
-                            <span>${escapeHtml(kp)}</span>
-                          </li>
-                        `).join('')}
-                      </ul>
-                    </div>
-                  ` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <!-- Sınavda Sık Karıştırılanlar + İlgili Kanun Maddeleri -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200/80 space-y-2">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-              <i data-lucide="alert-circle" class="w-4 h-4"></i>
-              <span>Sınavda Sık Karıştırılanlar</span>
-            </h3>
-            <ul class="space-y-2">
-              ${course.examTraps.map(trap => `
-                <li class="text-xs sm:text-sm text-stone-700 leading-relaxed">• ${escapeHtml(trap)}</li>
-              `).join('')}
-            </ul>
-          </div>
-
-          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200/80 space-y-2.5">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-600 flex items-center gap-1.5">
-              <i data-lucide="scale" class="w-4 h-4"></i>
-              <span>Derste Geçen Temel Kanun Maddeleri</span>
-            </h3>
-            <div class="space-y-2">
-              ${linkedArts.map(art => `
-                <button type="button" data-open-article="${art.id}" class="open-article-btn w-full text-left p-2.5 rounded-lg bg-white border border-stone-200 hover:border-stone-400 transition-colors flex items-center justify-between gap-2">
-                  <div>
-                    <div class="text-xs font-semibold text-stone-900">${escapeHtml(art.lawCode)} ${escapeHtml(art.articleNo)} — ${escapeHtml(art.title)}</div>
-                    <div class="text-[11px] text-stone-500">${escapeHtml(art.lawNumber)} sayılı ${escapeHtml(art.lawName)}</div>
-                  </div>
-                  <i data-lucide="arrow-right" class="w-4 h-4 text-stone-400 shrink-0"></i>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <!-- Vize / Final Pratik Olay Sorusu -->
-        <div class="p-5 rounded-2xl border border-indigo-200 bg-indigo-50/30 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-800">Vize / Final Pratik Olay Sorusu</h3>
-          </div>
-          <p class="text-sm text-stone-800 leading-relaxed">${escapeHtml(course.caseQuestion.prompt)}</p>
-          <button type="button" data-toggle-course-quiz="${course.id}" class="course-quiz-btn px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
-            ${isCaseOpen ? 'Çözümü Gizle' : 'Çözümü Göster'}
-          </button>
-          ${isCaseOpen ? `
-            <div class="p-4 rounded-xl bg-white border border-indigo-200 text-sm text-stone-800 leading-relaxed">
-              <span class="font-semibold text-indigo-700">Çözüm:</span> ${escapeHtml(course.caseQuestion.solution)}
-            </div>
-          ` : ''}
+        <p class="text-xs font-mono leading-relaxed opacity-90">${data.body}</p>
+        <div class="mt-2.5 flex justify-end gap-1.5">
+          <button type="button" class="panic-btn px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold uppercase">TAMAM (!)</button>
         </div>
       `;
+
+      el.querySelector('.close-popup-btn').addEventListener('click', () => {
+        el.remove();
+        playGlitchBeep(240, 0.1);
+        // Kapatınca inatla 1-2 yeni pop-up daha aç!
+        setTimeout(() => spawnPopup(), 180);
+        if (Math.random() > 0.45) {
+          setTimeout(() => spawnPopup(), 420);
+        }
+      });
+
+      el.querySelector('.panic-btn').addEventListener('click', () => {
+        playGlitchBeep(110, 0.2);
+        spawnPopup();
+        spawnPopup();
+      });
+
+      layer.appendChild(el);
+      playGlitchBeep(130 + Math.random() * 140, 0.09);
     }
 
-    function renderAll() {
-      renderHeader();
-      renderCategorySelect();
-      const filtered = getFilteredArticles();
-      renderArticleList(filtered);
-      renderArticleDetail(filtered);
-      renderCourses();
-      if (window.lucide) window.lucide.createIcons();
+    function updateTimer() {
+      countdownSec = countdownSec > 0 ? countdownSec - 1 : 666;
+      const mins = String(Math.floor(countdownSec / 60)).padStart(2, '0');
+      const secs = String(countdownSec % 60).padStart(2, '0');
+      const timerEl = document.getElementById('doomsday-timer');
+      if (timerEl) {
+        timerEl.textContent = `00:${mins}:${secs}`;
+      }
     }
 
-    function openPricingModal() {
-      document.getElementById('pricing-modal').classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
+    function triggerChaos() {
+      if (isChaos) return;
+      isChaos = true;
+      if (baitTimeout) clearTimeout(baitTimeout);
+
+      document.title = '⚠️ DABBE // CEHENNEM MEVZUATI m. 666';
+      document.body.classList.add('chaos-active');
+      document.getElementById('calm-site').classList.add('hidden');
+      document.getElementById('chaos-site').classList.remove('hidden');
+      document.getElementById('prank-reveal-modal').classList.add('hidden');
+
+      resizeCanvas();
+      initEmbers();
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      drawEmbers();
+
+      startHorrorDrone();
+      playGlitchBeep(95, 0.35);
+
+      // İlk anda 4 pop-up patlat
+      setTimeout(() => spawnPopup(), 250);
+      setTimeout(() => spawnPopup(), 650);
+      setTimeout(() => spawnPopup(), 1100);
+      setTimeout(() => spawnPopup(), 1600);
+
+      if (popupInterval) clearInterval(popupInterval);
+      popupInterval = setInterval(() => {
+        if (document.getElementById('popup-layer').children.length < 7) {
+          spawnPopup();
+        }
+      }, 2400);
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
     }
 
-    function closePricingModal() {
-      document.getElementById('pricing-modal').classList.add('hidden');
+    function stopChaosAndReturnCalm() {
+      isChaos = false;
+      if (popupInterval) clearInterval(popupInterval);
+      if (timerInterval) clearInterval(timerInterval);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      stopHorrorDrone();
+
+      document.title = 'MevzuatPlus — Türk Hukuk Literatürü ve 3. Sınıf Dersleri';
+      document.body.classList.remove('chaos-active');
+      document.getElementById('popup-layer').innerHTML = '';
+      document.getElementById('chaos-site').classList.add('hidden');
+      document.getElementById('prank-reveal-modal').classList.add('hidden');
+      document.getElementById('calm-site').classList.remove('hidden');
     }
+
+    // Fareyi takip eden ürkütücü göz
+    document.addEventListener('mousemove', (e) => {
+      if (!isChaos) return;
+      const eye = document.getElementById('creepy-eye');
+      const pupil = document.getElementById('eye-pupil');
+      if (!eye || !pupil) return;
+      const rect = eye.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const dist = Math.min(14, Math.hypot(e.clientX - cx, e.clientY - cy) / 18);
+      pupil.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+    });
+
+    window.addEventListener('resize', resizeCanvas);
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Ana sekme değişimi (Mevzuat <-> 3. Sınıf Dersleri)
-      document.querySelectorAll('.view-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          state.activeView = tab.dataset.view;
-          renderAll();
-        });
-      });
+      if (window.lucide) window.lucide.createIcons();
 
-      // Mod değişimi
-      document.querySelectorAll('.mode-btn').forEach(btn => {
+      // 3.5 saniye sonra otomatik kaosa geç (veya herhangi bir şeye tıklayınca anında!)
+      baitTimeout = setTimeout(() => {
+        triggerChaos();
+      }, 3500);
+
+      document.querySelectorAll('.bait-trigger').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.mode = btn.dataset.mode;
-          if (state.mode === 'ogrenci' && state.activeView === 'mevzuat' && state.articleTab === 'metin') {
-            state.articleTab = 'aciklama';
-          }
-          renderAll();
-          showToast(`${MODE_CONFIG[state.mode].label} modu aktif`);
+          triggerChaos();
         });
       });
 
-      // Arama
-      const searchInput = document.getElementById('search-input');
-      const clearBtn = document.getElementById('clear-search-btn');
-      searchInput.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        clearBtn.classList.toggle('hidden', !state.searchQuery);
-        renderAll();
+      const baitSearch = document.getElementById('bait-search');
+      baitSearch.addEventListener('input', () => {
+        triggerChaos();
       });
 
-      clearBtn.addEventListener('click', () => {
-        state.searchQuery = '';
-        searchInput.value = '';
-        clearBtn.classList.add('hidden');
-        renderAll();
-        searchInput.focus();
+      // Kaos içindeki tuzak butonları
+      document.querySelectorAll('.chaos-bait-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playGlitchBeep(80, 0.25);
+          spawnPopup();
+          spawnPopup();
+        });
       });
 
-      // Kategori dropdown
-      document.getElementById('category-select').addEventListener('change', (e) => {
-        state.selectedCategory = e.target.value;
-        renderAll();
+      // Daha fazla kaos butonu
+      document.getElementById('spawn-more-btn').addEventListener('click', () => {
+        spawnPopup();
+        spawnPopup();
+        spawnPopup();
       });
 
-      // Kayıtlılar filtresi
-      document.getElementById('toggle-bookmarks-btn').addEventListener('click', () => {
-        state.onlyBookmarks = !state.onlyBookmarks;
-        renderAll();
-      });
-
-      // Sol liste tıklamaları
-      document.getElementById('article-list').addEventListener('click', (e) => {
-        if (e.target.closest('#reset-filters-btn')) {
-          state.searchQuery = '';
-          state.selectedCategory = 'Tümü';
-          state.onlyBookmarks = false;
-          searchInput.value = '';
-          clearBtn.classList.add('hidden');
-          renderAll();
-          return;
-        }
-        const item = e.target.closest('.article-item');
-        if (!item) return;
-        state.selectedArticleId = item.dataset.articleId;
-        renderAll();
-      });
-
-      // Sağ madde okuyucu etkileşimleri
-      document.getElementById('article-detail').addEventListener('click', (e) => {
-        const tabBtn = e.target.closest('.article-tab-btn');
-        if (tabBtn) {
-          state.articleTab = tabBtn.dataset.articleTab;
-          renderAll();
-          return;
-        }
-
-        const art = ARTICLES.find(a => a.id === state.selectedArticleId);
-        if (!art) return;
-
-        if (e.target.closest('#bookmark-article-btn')) {
-          if (state.bookmarks.has(art.id)) {
-            state.bookmarks.delete(art.id);
-            showToast('Kayıtlılardan çıkarıldı');
-          } else {
-            state.bookmarks.add(art.id);
-            showToast('Kayıtlılara eklendi');
-          }
-          persistStorage();
-          renderAll();
-          return;
-        }
-
-        if (e.target.closest('#copy-article-btn')) {
-          copyTextToClipboard(`${art.lawNumber} sayılı ${art.lawName} — ${art.articleNo} (${art.title})\n\n${art.officialText.join('\n')}`);
-          return;
-        }
-
-        if (e.target.closest('#toggle-quiz-btn')) {
-          state.revealedQuiz[art.id] = !state.revealedQuiz[art.id];
-          renderAll();
-          return;
-        }
-
-        if (e.target.closest('#save-note-btn')) {
-          const noteInput = document.getElementById('lawyer-note-input');
-          if (noteInput) {
-            state.lawyerNotes[art.id] = noteInput.value.trim();
-            persistStorage();
-            renderAll();
-            showToast('Büro notu kaydedildi');
-          }
-          return;
-        }
-
-        if (e.target.closest('#clear-note-btn')) {
-          delete state.lawyerNotes[art.id];
-          persistStorage();
-          renderAll();
-          showToast('Büro notu silindi');
-          return;
-        }
-
-        if (e.target.closest('[data-open-pricing="true"]')) {
-          openPricingModal();
-          return;
-        }
-
-        const jumpBtn = e.target.closest('.jump-article-btn');
-        if (jumpBtn) {
-          state.searchQuery = '';
-          state.selectedCategory = 'Tümü';
-          state.onlyBookmarks = false;
-          searchInput.value = '';
-          clearBtn.classList.add('hidden');
-          state.selectedArticleId = jumpBtn.dataset.jumpArticle;
-          state.articleTab = 'metin';
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Ses aç/kapa
+      const soundBtn = document.getElementById('toggle-sound-btn');
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          soundBtn.textContent = '🔊 Ses: Açık';
+          startHorrorDrone();
+        } else {
+          soundBtn.textContent = '🔇 Ses: Kapalı';
+          stopHorrorDrone();
         }
       });
 
-      // 3. Sınıf Dersleri etkileşimleri
-      document.getElementById('course-grid').addEventListener('click', (e) => {
-        const card = e.target.closest('.course-card');
-        if (!card) return;
-        state.selectedCourseId = card.dataset.courseId;
-        const course = COURSES_3RD_YEAR.find(c => c.id === state.selectedCourseId);
-        if (course && course.units[0]) {
-          state.expandedUnits[course.units[0].id] = true;
-        }
-        renderAll();
+      // Kaçan "Siteden Çık" butonu
+      const runawayBtn = document.getElementById('runaway-btn');
+      const escapeZone = document.getElementById('escape-zone');
+      function dodgeButton() {
+        const zoneRect = escapeZone.getBoundingClientRect();
+        const maxX = Math.max(10, zoneRect.width - 170);
+        const maxY = Math.max(10, zoneRect.height - 50);
+        const rx = Math.floor(Math.random() * maxX);
+        const ry = Math.floor(Math.random() * maxY);
+        runawayBtn.style.position = 'absolute';
+        runawayBtn.style.left = `${rx}px`;
+        runawayBtn.style.top = `${ry}px`;
+        playGlitchBeep(320, 0.08);
+      }
+      runawayBtn.addEventListener('mouseenter', dodgeButton);
+      runawayBtn.addEventListener('click', () => {
+        dodgeButton();
+        spawnPopup();
       });
 
-      document.getElementById('course-detail').addEventListener('click', (e) => {
-        const doneBtn = e.target.closest('.unit-done-btn');
-        if (doneBtn) {
-          const uid = doneBtn.dataset.toggleDone;
-          if (state.completedUnits.has(uid)) {
-            state.completedUnits.delete(uid);
-          } else {
-            state.completedUnits.add(uid);
-            showToast('Ünite tamamlandı olarak işaretlendi');
-          }
-          persistStorage();
-          renderAll();
-          return;
-        }
-
-        const toggleBtn = e.target.closest('.unit-toggle-btn');
-        if (toggleBtn) {
-          const uid = toggleBtn.dataset.toggleUnit;
-          state.expandedUnits[uid] = !state.expandedUnits[uid];
-          renderAll();
-          return;
-        }
-
-        const quizBtn = e.target.closest('.course-quiz-btn');
-        if (quizBtn) {
-          const cid = quizBtn.dataset.toggleCourseQuiz;
-          state.revealedCourseQuiz[cid] = !state.revealedCourseQuiz[cid];
-          renderAll();
-          return;
-        }
-
-        const openArtBtn = e.target.closest('.open-article-btn');
-        if (openArtBtn) {
-          state.selectedArticleId = openArtBtn.dataset.openArticle;
-          state.activeView = 'mevzuat';
-          state.articleTab = 'metin';
-          state.searchQuery = '';
-          state.selectedCategory = 'Tümü';
-          state.onlyBookmarks = false;
-          searchInput.value = '';
-          clearBtn.classList.add('hidden');
-          renderAll();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+      // Şaka bitti modalı
+      document.getElementById('reveal-prank-btn').addEventListener('click', () => {
+        document.getElementById('prank-reveal-modal').classList.remove('hidden');
       });
 
-      // Modal
-      document.getElementById('open-pricing-btn').addEventListener('click', openPricingModal);
-      document.getElementById('close-pricing-btn').addEventListener('click', closePricingModal);
-      document.getElementById('pricing-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'pricing-modal') closePricingModal();
-        const planBtn = e.target.closest('.plan-select-btn');
-        if (planBtn) {
-          state.mode = planBtn.dataset.selectPlan;
-          closePricingModal();
-          renderAll();
-          showToast(`${MODE_CONFIG[state.mode].label} modu aktif`);
-        }
+      document.getElementById('back-to-calm-btn').addEventListener('click', () => {
+        stopChaosAndReturnCalm();
       });
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closePricingModal();
+      document.getElementById('back-to-chaos-btn').addEventListener('click', () => {
+        document.getElementById('prank-reveal-modal').classList.add('hidden');
+        if (!isChaos) triggerChaos();
+        spawnPopup();
       });
-
-      renderAll();
     });
   </script>
 </body>
